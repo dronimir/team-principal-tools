@@ -35,6 +35,8 @@ Microsoft Defender found no threats on 15 December 2026 in the installer with SH
 
 ## Cheat Engine · [Full guide and status codes](Table.txt)
 
+**Sponsor prestige fix** — If you downloaded an earlier table, replace it with the [updated .CT](https://dronimir.github.io/team-principal-tools/TeamPrincipal-EN.CT). The command now reports how many requirements it removed. Tested with the game’s contract checks and save loader in isolation.
+
 1. On Windows, install [Cheat Engine from its official site](https://www.cheatengine.org/downloads.php) if needed. The game supplies its own runtime.
 2. Load a single-player career. Open TeamPrincipal-EN.CT in a fresh Cheat Engine session. Review the Lua prompt. The table runs scripts in the game. Only approve trusted files.
 3. Enable live sync, check Active team and wait for Status 1. Edit or freeze numeric values. Run one action at a time and check Last action.
@@ -100,7 +102,7 @@ Microsoft Defender found no threats on 15 December 2026 in the installer with SH
 - **Table only** — Extend sponsor agreements by two seasons.
 - **Table only** — Double current sponsor payments.
 - **Table only** — Maximize sponsor happiness and unblock sponsors.
-- **Table only** — Remove minimum prestige requirements across the sponsor market.
+- **Table only** — Remove minimum prestige requirements across the sponsor market in the base game or the 2026 Realistic Season Mod. Other contract rules still apply.
 - **Table only** — Reset cooldowns and irritation in unresolved personnel negotiations. Restore attempts unless talks have failed.
 
 ### 🛠️ Additional Features
