@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Career Editor · Team Principal · Onimir</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2fa;color:#142747;font:17px/1.5 "Segoe UI",sans-serif}
+main{width:min(92%,780px);margin:5vh auto}header{position:relative;overflow:hidden;padding:32px;background:#153568;color:white;border-radius:20px 20px 0 0}
+svg{position:absolute;width:43%;right:-6%;top:-20%;transform:rotate(-14deg);color:#588afa}
+h1{font:italic 900 clamp(34px,6vw,60px)/1 Arial,sans-serif;letter-spacing:-.05em;margin:12px 0}
+header>*:not(svg){position:relative}section,form{padding:24px 32px;background:white;border-bottom:1px solid #d5dfed}
+h2,h3,p{margin:0 0 12px}h3{margin-top:24px}footer{padding:16px 0;color:#455777;font-size:15px}
+button,input::file-selector-button{background:#154fca;color:white;border:none;border-radius:8px;font:inherit;font-weight:650;padding:12px 18px;cursor:pointer;margin:4px 8px 4px 0}
+button:hover,input::file-selector-button:hover{background:#103888}input{font:inherit;max-width:100%;accent-color:#154fca}
+#reset{color:#19386d;background:#edf2fa}label{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #edf2fa}
+input[type=number]{margin-left:auto;width:45%;padding:8px;border:1px solid #8e9db5;border-radius:6px}
+input[type=checkbox]{width:21px;height:21px;flex-shrink:0}#error{color:#a01333}summary{cursor:pointer;color:#154fca;margin-top:12px}
+h2,details{overflow-wrap:anywhere}#notice{color:#075743} :focus-visible{outline:3px solid #c25300;outline-offset:3px}
+@media(max-width:600px){section,header,form{padding:20px}svg{opacity:.26}main{margin:16px auto}}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 300 250" aria-hidden="true"><path d="M56 185 102 37Q106 22 120 34L255 149Q270 165 249 173L166 208Q142 218 150 193L174 129Q183 102 156 112L124 124 78 196Q48 234 56 185Z" fill="none" stroke="currentColor" stroke-width="14"/><path d="M81 105 102 37Q106 22 120 34L161 69" fill="none" stroke="#73efdb" stroke-width="14"/></svg>
+<strong>Team Principal</strong><h1>Career Editor</h1>Offline edition by Onimir
+</header>
+<section>
+<h2 id="start">Open a Formula save</h2>
+<p>Close the game and back up your career first. Choose a manual JSON save. Everything stays on this device.</p>
+<input id="file" type="file" accept=".json" aria-labelledby="start">
+<div role="alert" id="error"></div>
+<details><summary>Where are my saves?</summary>In Steam, right-click Team Principal, choose Manage → Browse local files and open the saves folder. Use a Formula career with save schema 3.</details>
+</section>
+<form hidden>
+<h2 id="team"></h2>
+<div id="fields"></div>
+<h3>Team actions</h3>
+<div id="actions"></div>
+<p>Actions apply once to the original values. The game may recalculate budget and prestige.</p>
+<button id="export">Download edited copy</button><button type="reset" id="reset">Reset</button>
+<div role="status" id="notice"></div>
+</form>
+<footer>Unofficial tool · Keep the original backup. Copy the download into the saves folder under a new name before launching the game.</footer>
+</main>
+<script>
+'use strict'
+/** @typedef {Record<string, any>} Data */
+/** @param {string} id */
+function get(id){
+ const node=document.getElementById(id)
+ if(!node)throw Error(id)
+ return node
+}
+const form=/** @type {HTMLFormElement} */(document.querySelector('form'))
+const file=/** @type {HTMLInputElement} */(get('file'))
+const numeric=Number.isFinite
+/** @param {unknown} v */
+const dict=v=>v && typeof v==='object' && !Array.isArray(v)
+let sequence=0
+/** @param {Data} game */
+function controls(game){
+ const id=game.player_team
+ const team=game.teams[id]
+ /** @type {Array<(copy:Data)=>void>} */
+ const updates=[]
+ /** @param {Data} obj @param {string} key @param {string} title @param {number|undefined} min @param {number|undefined} max */
+ function field(obj,key,title,min,max){
+  if(!numeric(obj?.[key]))return
+  const input=document.createElement('input')
+  input.type='number'
+  input.id=key
+  input.step=Number.isInteger(obj[key]) && key==='confidence'?'1':'any'
+  input.defaultValue=String(obj[key])
+  input.required=true
+  if(min!==undefined)input.min=String(Math.min(min,obj[key]))
+  if(max!==undefined)input.max=String(Math.max(max,obj[key]))
+  const label=document.createElement('label')
+  label.append(title,input)
+  get('fields').append(label)
+  updates.push(copy=>{
+   const value=input.valueAsNumber
+   if(value===obj[key])return
+   if(!numeric(value)||Math.abs(value)>Number.MAX_SAFE_INTEGER)throw Error()
+   const t=copy.teams[id]
+   if(key==='confidence')t.board.confidence=value
+   else t[key]=value
+   if(key==='prestige' && numeric(t.displayed_prestige))t.displayed_prestige=value
+  })
+ }
+ field(team,'balance_m','Cash ($ millions)',undefined,undefined)
+ field(team,'budget_m','Season budget ($ millions)',0,undefined)
+ field(team,'prestige','Prestige',0,100)
+ field(team.board,'confidence','Board confidence',0,100)
+ /** @param {string} title @param {(team:Data,copy:Data)=>void} apply */
+ function action(title,apply){
+  const box=document.createElement('input')
+  box.type='checkbox'
+  const label=document.createElement('label')
+  label.append(box,title)
+  get('actions').append(label)
+  updates.push(copy=>{if(box.checked)apply(copy.teams[id],copy)})
+ }
+ if(Array.isArray(team.loans))action('Clear loans and reset the negative balance streak',t=>{
+  t.loans=[]
+  if(numeric(t.neg_balance_streak))t.neg_balance_streak=0
+ })
+ /** @param {Data} obj @param {string[]} keys @param {number} value */
+ function setNumbers(obj,keys,value){
+  for(const k of keys)if(numeric(obj?.[k]))obj[k]=value
+ }
+ if(dict(team.hq_degradation_pct))action('Reset facility wear',t=>setNumbers(t.hq_degradation_pct,Object.keys(t.hq_degradation_pct),0))
+ if(dict(team.car_parts?.items))action('Repair all owned parts',t=>{
+  for(const key of ['car_parts','engine_parts','supplier_parts','ers_parts']){
+   for(const part of Object.values(t[key]?.items||{})){
+    if(!numeric(part?.condition))continue
+    part.condition=100
+    if(part.destroyed){part.destroyed=false;part.retain_damaged_fit=false}
+   }
+  }
+ })
+ if(dict(team.engine_parts?.items))action('Add 5 to engine power, reliability and fuel efficiency (up to 100)',t=>{
+  for(const part of Object.values(t.engine_parts.items))
+   for(const k of ['power_rating','reliability_rating','fuel_efficiency'])
+    if(numeric(part?.[k])&&part[k]<100)part[k]=Math.min(100,part[k]+5)
+ })
+ for(const group of ['drivers','staff']){
+  /** @param {Data} p */
+  const mine=p=>p?.contract?.team===id
+  if(!Array.isArray(game[group])||!game[group].some(mine))continue
+  /** @param {(person:Data)=>void} fn @returns {(team:Data,copy:Data)=>void} */
+  const each=fn=>(t,copy)=>copy[group].filter(mine).forEach(fn)
+  action('Max out current '+group+' skills and talent',each(p=>{
+   if(group==='drivers'){
+    setNumbers(p,['cornering','braking','consistency','smoothness','control'],20)
+    setNumbers(p,['talent'],100)
+   }else{
+    setNumbers(p,['skill'],20)
+    for(const obj of [p.skills,p.talent])if(dict(obj))setNumbers(obj,Object.keys(obj),20)
+   }
+  }))
+  action('Set annual pay to $0.1M for current '+group,each(p=>setNumbers(p.contract,['salary_m'],0.1)))
+ }
+ return (/** @type {Data} */ copy)=>{for(const update of updates)update(copy)}
+}
+file.onchange=async()=>{
+ const token=++sequence
+ const chosen=file.files?.[0]
+ form.hidden=true
+ form.onsubmit=null
+ get('error').textContent=get('notice').textContent=''
+ get('fields').replaceChildren()
+ get('actions').replaceChildren()
+ if(!chosen)return
+ try{
+  if(chosen.size>64*1024*1024)throw Error()
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer())
+  if(token!==sequence)return
+  // JSON.parse silently drops duplicate keys. Compare member counts before editing.
+  let members=0, quoted=false
+  for(let i=0;i<text.length;i++){
+   if(quoted && text[i]==='\\')i++
+   else if(text[i]==='"')quoted=!quoted
+   else if(!quoted && text[i]===':')members++
+   else if(!quoted && text[i]>='0' && text[i]<='9'){
+    const start=i
+    while(i+1<text.length && /[0-9.eE+-]/.test(text[i+1]))i++
+    const token=text.slice(start,i+1)
+    if(Number(token)===0 && /[1-9]/.test(token.split(/[eE]/)[0]))throw Error()
+   }
+  }
+  const original=JSON.parse(text,(_,v)=>{
+   if(dict(v))members-=Object.keys(v).length
+   if(typeof v==='number' && (!numeric(v)||Math.abs(v)>Number.MAX_SAFE_INTEGER))throw Error()
+   return v
+  })
+  if(members!==0)throw Error()
+  const id=original.player_team
+  if(original.schema_version!==3||original.game_mode!=='formula'||original.spectator_mode||
+    typeof id!=='string'||!id.trim()||!dict(original.teams)||!Object.hasOwn(original.teams,id)||
+    !dict(original.teams[id])||!numeric(original.teams[id].balance_m))throw Error()
+  get('team').textContent=id
+  const apply=controls(original)
+  form.hidden=false
+  form.onsubmit=e=>{
+   e.preventDefault()
+   get('error').textContent=get('notice').textContent=''
+   try{
+    const copy=structuredClone(original)
+    apply(copy)
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}))
+    link.download=chosen.name.replace(/\.json$/i,'')+'_Edited.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    get('notice').textContent='Download requested. Check your Downloads folder before starting the game.'
+   }catch{get('error').textContent='Could not export. Check your values and try again.'}
+  }
+ }catch{if(token===sequence)get('error').textContent='Unsupported file. Choose a valid Formula career JSON (schema 3, up to 64 MB).'}
+}
+form.onreset=form.oninput=()=>{get('notice').textContent=get('error').textContent=''}
+</script>
+</html>

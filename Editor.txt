@@ -1,0 +1,18 @@
+Team Principal | Career Editor
+English preview by Onimir
+
+1. Close the game and back up your saves outside the game folder.
+2. Extract the ZIP. Open CareerEditor.html in a current desktop browser.
+3. Choose a manual Formula career JSON file (save schema 3).
+   In Steam, right-click the game and select Manage → Browse local files.
+   Open the saves folder.
+4. Check the team name. Change the values and tick the actions you want.
+   Pay and skill actions affect people currently contracted to your team.
+5. Click Download edited copy. Each export starts from the original.
+6. Put the edited file in saves under a unique name. Keep the original.
+   Check the team and week in the game before continuing.
+
+The editor works offline. It has no upload, tracking or installation step.
+The game may recalculate some fields. Oval and spectator saves are unsupported.
+This preview was tested through export. In-game reload remains unverified.
+If the copy does not load, return to your backup.

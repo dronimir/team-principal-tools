@@ -1,0 +1,22 @@
+Team Principal | Cheat Engine table
+English preview by Onimir
+
+For offline, single-player careers on Windows. Back up your saves first.
+This table contains executable scripts and changes the running game.
+Only open a trusted copy. Cheat Engine is required and is not included.
+
+1. Launch the game and load a career. Start a fresh Cheat Engine session.
+   Never use a session already attached to another application.
+2. Open TeamPrincipal-EN.CT. Review the Lua prompt before accepting.
+   Enable Team Principal live sync and confirm the active team and status.
+3. Wait for status 1. Use one action at a time and check Last action.
+   Cash values are in millions. The game may recalculate temporary values.
+4. For S+ in Formula, select your driver in the pits, enable S+ setup
+   and open chief mechanic advice in practice, testing or qualifying.
+5. Unfreeze fields and turn off S+ and live sync before changing career
+   or closing Cheat Engine. If stopping fails, restart the game.
+
+Designed for TeamPrincipal.exe with Python 3.13. Updates can break support.
+If an error occurs the table may write a local diagnostic in the temporary
+folder. Keep logs private. Do not share saves or screenshots with personal data.
+The English release was checked in isolated tests, not in a live game.
