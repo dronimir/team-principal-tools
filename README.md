@@ -1,3 +1,5 @@
+[![Team Principal career tools by Onimir](assets/preview.png)](https://dronimir.github.io/team-principal-tools/)
+
 # Team Principal: A Racing Manager — Career Editor and Cheat Engine table
 
 [Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) · [Downloads and all features](https://dronimir.github.io/team-principal-tools/) · [SHA-256 checksums](https://dronimir.github.io/team-principal-tools/SHA256SUMS.txt)
@@ -14,6 +16,12 @@ Microsoft Defender found no threats on 15 December 2026 in the installer with SH
 2. In Steam, right-click Team Principal → Manage → Browse local files → saves. Select a manual Formula JSON save (schema 3) in the editor. Check your team.
 3. Edit cash, budget, prestige or board confidence. Clear debt, restore facilities, repair parts, upgrade engines, maximize current driver and staff skills or reduce their salaries.
 4. Download the edited copy. Move it into saves under a new name. Check the loaded career before continuing. Keep the original backup.
+
+![Apex Racing example budget in the Career Editor](assets/finances.png)
+
+![Team actions with repairs selected](assets/repairs.png)
+
+*Screenshots use a fictional team.*
 
 ## Cheat Engine · [Full guide and status codes](Table.txt)
 

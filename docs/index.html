@@ -1,55 +1,93 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Team Principal: A Racing Manager – Save Editor &amp; Cheat Engine Table</title>
 <meta name="description" content="Download Onimir’s free offline save editor and Cheat Engine table for Team Principal: A Racing Manager. Edit Formula careers, repair parts or try S+ setup.">
 <meta name="author" content="Onimir">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Team Principal: A Racing Manager – Save Editor &amp; Cheat Engine Table">
 <meta property="og:description" content="Free tools by Onimir for single-player careers. Compare features, check compatibility and download the editor or table.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta property="og:image" content="https://dronimir.github.io/team-principal-tools/assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Team Principal career tools by Onimir with a blue Formula car">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://dronimir.github.io/team-principal-tools/">
 <meta property="og:url" content="https://dronimir.github.io/team-principal-tools/">
 <style>
-*{box-sizing:border-box}body{background:#edf2fa;color:#142747;margin:0;font:18px/1.5 "Segoe UI",sans-serif}
-main{width:min(92%,930px);margin:7vh auto}header{background:#153568;color:white;padding:5%;border-radius:24px 24px 0 0;position:relative;overflow:hidden}
-svg{position:absolute;width:43%;right:-6%;top:-20%;transform:rotate(-14deg);color:#588afa}
-h1{font:italic 900 clamp(36px,7vw,72px)/1 Arial,sans-serif;letter-spacing:-.05em;margin:16px 0}
-header>*:not(svg){position:relative}section{display:flex;flex-wrap:wrap;background:white}
-article{flex:1 1 310px;padding:4%;display:flex;flex-direction:column;border-bottom:3px solid #d5dfed}
-h2,p{margin:0 0 16px}a.button{display:inline-block;margin-top:auto;align-self:start;background:#154fca;color:white;text-decoration:none;padding:14px 20px;font-weight:bold;border-radius:9px}
-a{color:#154fca;text-underline-offset:3px}a.button:hover,a.button:focus{background:#103888;text-decoration:underline}small,footer{font-size:16px;color:#455777;padding:16px 0}
-section article{gap:12px}article p{max-width:72ch}h3{margin:18px 0 6px}
-aside{background:#fff4d9;border-left:5px solid #d9901a;padding:20px;margin:12px 0}
-details{border-top:1px solid #d5dfed;padding:12px 0}
-summary{cursor:pointer;color:#143e89;font-weight:bold}
-li{margin:8px 0}article,footer{overflow-wrap:anywhere}
-:focus-visible{outline:3px solid #c25300;outline-offset:3px}
-a.button{margin-bottom:4px}code{font-size:.92em}footer a{font-weight:bold}
-@media(max-width:650px){main{margin:18px auto}svg{opacity:.26}article,header{padding:24px}}
+*{box-sizing:border-box}
+body{margin:0;color:#101a37;background:#f0f3f9;font:17px/1.55 "Segoe UI",Arial,sans-serif}
+main,nav,header>div{width:min(92%,1100px);margin:auto}
+nav,nav a,footer,article h2,.button{display:flex;align-items:center;gap:12px}
+nav{min-height:74px;flex-wrap:wrap;padding:10px 0}
+nav a{font-weight:bold;text-decoration:none;color:#162043}
+nav a:first-child{margin-right:auto;font:bold italic 26px Arial;letter-spacing:-1px}
+header{background:repeating-linear-gradient(117deg,transparent 0 66%,#ffffff0d 66% 68%,transparent 68% 69%,#ffffff0d 69% 74%,transparent 74% 100%),linear-gradient(112deg,#06153d 15%,#123cd6 70%,#1d55fd);color:white;overflow:hidden}
+header>div{position:relative;padding:52px 0 78px}
+header img{position:absolute;width:54%;height:auto;right:-2%;bottom:19%;filter:drop-shadow(0 13px 15px #05135180)}
+strong.tag{color:#86ffe0;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font:italic 900 clamp(42px,5.5vw,68px)/.98 Arial,sans-serif;letter-spacing:-.06em;margin:16px 0 22px}
+header p{max-width:39%;margin:0;color:#edf5ff}
+main{position:relative;margin-top:-30px}
+section,.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article{background:white;border:1px solid #dfe5f0;padding:clamp(20px,3vw,40px);border-radius:18px;box-shadow:0 6px 20px #13255308;overflow-wrap:anywhere;scroll-margin:20px}
+section article{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+h2,h3,p,figure{margin:0}h2{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.04em}
+section h2 svg{background:#e8efff;color:#1443ed;padding:9px;border-radius:12px;flex:none}
+#cheat-table svg{background:#dcfaf1;color:#00634e}
+article p,li,figcaption,footer{color:#43516b}
+a,summary{color:#123ec7;text-underline-offset:4px}a:hover,summary:hover{text-decoration:underline}
+.button{background:#123feb;border-radius:9px;color:white;text-decoration:none;font-weight:bold;padding:13px 22px;margin-top:auto}
+.button:hover{background:#092eb7}.button:after{content:"→";font-size:21px;line-height:1}
+#cheat-table .button{background:#101a37}#cheat-table .button:after{content:"↓"}
+main>article{margin-top:24px}main>article>*+*{margin-top:15px}
+h3{padding-top:10px;letter-spacing:-.02em}ul,ol{padding-left:24px}
+li{margin:9px 0;padding-left:4px}li::marker{font-weight:bold;color:#1344dd}
+aside{background:#fff5da;border-left:4px solid #d9901a;padding:20px}
+aside p,details p{margin:10px 0}
+details{border-top:1px solid #d5dfed;padding:12px 0}summary{cursor:pointer;font-weight:bold}
+.shots img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #ccd7e9;cursor:zoom-in}
+figcaption{font-size:15px;margin-bottom:8px;font-weight:bold}
+:focus-visible{outline:3px solid #d56000;outline-offset:3px}
+footer{padding:30px 0;justify-content:space-between;font-size:15px;flex-wrap:wrap}footer p{max-width:75ch}code{font-size:.92em}
+@media(max-width:760px){header>div{padding:28px 0 42px}header img{position:relative;display:block;width:94%;margin:16px auto 0;right:auto}header p{max-width:100%}section,.shots{grid-template-columns:1fr}nav{min-height:60px;font-size:15px}h1{font-size:clamp(36px,10.8vw,64px)}.button{width:100%;justify-content:center}article h2{font-size:23px}body{font-size:16px}}
 </style>
+<nav aria-label="Main"><a href="#top"><img src="assets/mark.svg" width="36" height="36" alt="">Onimir</a>
+<a href="https://github.com/dronimir/team-principal-tools"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+<!-- SUPPORT TOP --></nav>
+<header><div>
+<strong class="tag">Free · Single player</strong>
+<h1>Team Principal<br>Career tools</h1>
+<p>Edit a save or change a live session in<br>Team Principal: A Racing Manager.</p>
+<img src="assets/formula.svg" alt="" width="760" height="270" fetchpriority="high">
+</div></header>
 <main>
-<header>
-<svg viewBox="0 0 300 250" aria-hidden="true"><path d="M56 185 102 37Q106 22 120 34L255 149Q270 165 249 173L166 208Q142 218 150 193L174 129Q183 102 156 112L124 124 78 196Q48 234 56 185Z" fill="none" stroke="currentColor" stroke-width="14"/><path d="M81 105 102 37Q106 22 120 34L161 69" fill="none" stroke="#73efdb" stroke-width="14"/></svg>
-<strong>Onimir</strong><h1>Team Principal<br>Career tools</h1>
-Free English tools for Team Principal: A Racing Manager
-</header>
-<section>
-<article id="save-editor"><h2>Career Mode editor</h2>
-<p>Change a saved career with the game closed. Your save stays on your device. No Python installation or Cheat Engine needed.</p>
+<section aria-label="Choose a tool">
+<article id="save-editor"><h2><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h12m4 0h2M3 18h2m4 0h12"/><circle cx="17" cy="6" r="3"/><circle cx="7" cy="18" r="3"/></svg>Career Mode editor</h2>
+<p>Change your budget, repair parts and upgrade your team with the game closed. Saves stay on your device. No Python installation needed.</p>
 <a class="button" href="CareerEditor.html">Open in browser</a>
 <a download href="Onimir-Career-Editor.zip">Download offline editor ZIP</a>
-<a href="#career-guide">Windows installer and editor guide</a></article>
-<article id="cheat-table"><h2>Cheat Engine table</h2>
-<p>Edit a running Windows career. Requires Cheat Engine. The table runs scripts in the game and needs no separate Python download.</p>
+<a href="#career-guide">Screenshots, Windows installer and guide</a></article>
+<article id="cheat-table"><h2><svg width="44" height="44" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 17a10 10 0 1 1 20 0M12 16l6-9M4 13h2m6-9v3m6 6h2"/><circle cx="12" cy="16" r="2"/></svg>Cheat Engine table</h2>
+<p>Adjust live values, manage contracts or try S+ setup. Requires Cheat Engine on Windows and runs scripts in the game.</p>
 <a class="button" download href="TeamPrincipal-EN.CT">Download .CT file</a>
 <a download href="Onimir-Cheat-Table.zip">Download table ZIP with guide</a>
 <a href="#table-guide">Setup and all live commands</a></article>
 </section>
 <article id="career-guide">
 <h2>How to edit a Team Principal save</h2>
-<p>Open in browser for immediate access. For offline use, extract the editor ZIP and double-click <strong>CareerEditor.html</strong>. All versions use the same editor.</p>
+<p>Open the editor in your browser or extract the offline ZIP and double-click <strong>CareerEditor.html</strong>. Select a screenshot to enlarge it. These examples use a fictional team.</p>
+<div class="shots">
+<figure><figcaption>Set your cash and season budget</figcaption><a href="assets/finances.png"><img src="assets/finances.png" width="764" height="320" alt="Apex Racing with $50 million in cash and a $55 million budget" loading="lazy"></a></figure>
+<figure><figcaption>Choose repairs and upgrades</figcaption><a href="assets/repairs.png"><img src="assets/repairs.png" width="764" height="246" alt="Team actions with Repair all owned parts selected" loading="lazy"></a></figure>
+</div>
 <h3>Optional Windows installation</h3>
 <p>Open the installer once. It places <strong>Onimir Career Editor.html</strong> on your desktop and opens it in your default browser. A numbered copy protects existing files. Next time, open the desktop file. Remove it to uninstall.</p>
 <aside><strong>Windows may show a SmartScreen warning</strong>
@@ -108,5 +146,5 @@ Free English tools for Team Principal: A Racing Manager
 <details><summary>Staff contracts</summary><ul><li>Retain staff | Cancel outside deals and extend by two years</li><li>Staff | Add a long-term morale boost</li><li>Staff | Set annual salary to $0.1M</li></ul></details>
 <details><summary>Sponsors and negotiations</summary><ul><li>Extend sponsor deals by two seasons</li><li>Double current sponsor payments</li><li>Max out sponsor happiness and unblock sponsors</li><li>Remove minimum prestige requirements</li><li>Reset negotiation cooldowns and irritation. Reset attempts unless talks failed.</li></ul></details>
 </article>
-<footer><p><a href="https://github.com/dronimir/team-principal-tools">View full source on GitHub</a></p>Unofficial English previews by Onimir. Use one tool at a time. Live gameplay and in-game reloading are unverified. Keep your original backup.</footer>
+<footer><p>Unofficial English previews by Onimir. Use one tool at a time. Live gameplay and in-game reloading are unverified. Keep your original backup.</p><!-- SUPPORT BOTTOM --><a href="#save-editor">Back to tools ↑</a></footer>
 </main></html>

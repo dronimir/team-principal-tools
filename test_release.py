@@ -36,7 +36,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch()
     page = browser.new_page()
-    for width in (360, 1024):
+    page.goto((root / "index.html").as_uri())
+    page.locator("nav a").first.click()
+    assert page.url == (root / "index.html").as_uri() + "#top"
+    for width in (320, 360, 768, 1024, 1440):
         page.set_viewport_size(dict(width=width, height=820))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         assert page.locator("a[download]").count() == 4
@@ -47,6 +50,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
                 down.value.path().read_bytes()
                 == (root / link.get_attribute("href")).read_bytes()
             )
+        for shot in page.locator(".shots a").all():
+            shot.click()
+            assert page.locator("img").evaluate("img => img.naturalWidth") == 764
+            page.go_back()
+        assert page.locator(".shots img").count() == 2
+        assert page.locator("header img").evaluate("img => img.naturalWidth > 0")
         for guide in ["career-guide", "table-guide"]:
             page.locator('a[href="#' + guide + '"]').click()
             assert page.url.endswith("#" + guide)
@@ -68,4 +77,4 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert page.locator("#file").is_visible()
     browser.close()
     server.shutdown()
-print("Downloads, guides, all table entries and direct editor passed on both layouts")
+print("Downloads, guides, all table entries and direct editor passed on all layouts")

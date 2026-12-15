@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270">
+<defs>
+<linearGradient id="paint" x2="0.15" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e6f4ff"/><stop offset="1" stop-color="#7a9bd2"/></linearGradient>
+<linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#435074"/><stop offset=".32" stop-color="#121732"/><stop offset="1" stop-color="#03081b"/></linearGradient>
+<g id="tyre">
+<circle r="77" fill="url(#rubber)" stroke="#070e29" stroke-width="3"/>
+<circle r="68" stroke="#88ffdb" fill="none" stroke-width="3" stroke-dasharray="99 9 10 5 15 75.6"/>
+<circle r="52" stroke="#38436a" fill="#070d24" stroke-width="4"/>
+<circle r="43" fill="none" stroke="#181e38" stroke-width="9"/>
+<circle r="32" fill="#1d284a" stroke="#35436b" stroke-dasharray="1 9" stroke-width="14"/>
+<circle r="13" fill="#060d2a" stroke="#617391" stroke-width="2"/><circle r="6" fill="#8affda"/>
+</g></defs>
+<ellipse cx="378" cy="248" rx="375" ry="9" fill="#020935" opacity=".65"/>
+<path fill="#080e27" d="M8 41h93l-9 68-34 40 56 60 372-15 194 20 24 11H39l-25-47 20-31-7-86H8z"/>
+<path fill="#6effd8" d="M5 38h99l-5 12H3zm24 19h68l-3 8H30z"/>
+<path fill="url(#paint)" d="M32 68h62l-8 43-42 32z"/>
+<path d="M140 123 280 25q9-6 28-4l14 3 19 67 22 17-70 44z" fill="#10183c"/>
+<path d="M135 121 279 24l16-3-93 99z" fill="url(#paint)"/>
+<path d="M227 95 280 38l4 15-35 42z" fill="#174aff"/>
+<path d="M300 29h17l6 20h-19z" fill="#020720"/>
+<path d="M336 89q10-47 46-28l16 31z" fill="#85ffde"/><path d="M360 69h28l6 10h-30z" fill="#090d25"/>
+<path d="M325 67Q430 41 417 98" fill="none" stroke="#0a112c" stroke-width="10"/>
+<path d="M328 62Q389 49 412 65" fill="none" stroke="white" stroke-width="3"/>
+<path fill="url(#paint)" d="M60 167Q132 94 310 78l68 14h62l218 71 53 24 1 11-126-4-109-35-48 61H117z"/>
+<path fill="#113bed" d="M132 190q70-99 210-97l82 12 74 40-84-12-52 82H160z"/>
+<path fill="#071029" d="M157 175q186 42 204-53l-27-10 87 7-7 58-19 38H145z"/>
+<path fill="#79ffdc" d="M150 177q170 27 206-42-34 81-206 54zm255-76 242 64 58 22-253-61z"/>
+<path fill="#0c1534" d="m407 202 61-48 127 17-148 6-14 40zm-312 6h376v13H95zm563-12h61l38 30h-95z"/>
+<path fill="url(#paint)" d="M647 201h80l21 16h-97z"/>
+<path fill="#6dffdb" d="M653 218h100v6H650zM358 106l22 4-6 5-23-4z"/>
+<g fill="#fff" transform="translate(237 121) skewX(-23)"><path fill-rule="evenodd" d="M0 0h32v35H0zM10 8v19h12V8z"/><path d="M36 0h33v9L54 35H42L58 9H36z"/></g>
+<use href="#tyre" x="133" y="169"/><use href="#tyre" transform="translate(579 174) scale(.94)"/>
+</svg>

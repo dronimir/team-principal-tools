@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import re
 import sys
+from shutil import copyfile
 from windows import build_installer
 
 if sys.argv[1:] not in ([], ["--github"]):
@@ -25,6 +26,16 @@ def check(data):
             rb"(?i)[\w.+-]+@|/home/|/mnt/|[a-z]:\\|[\\/]users[\\/]|onimir\d|mailto:|tel:",
             text,
         )
+
+
+def fingerprint(files):
+    digest = sha256()
+    for path in sorted(files):
+        data = Path(path).read_bytes()
+        if Path(path).suffix in {".svg", ".webmanifest"}:
+            data = data.replace(b"\r\n", b"\n")
+        digest.update(sha256(data).digest())
+    return digest.hexdigest()
 
 
 def archive(filename, files):
@@ -72,17 +83,50 @@ downloads = [
     "Onimir-Career-Editor.zip",
     "Onimir-Cheat-Table.zip",
 ]
-if hosted:
-    page = page.replace(
-        'download href="Onimir-Source.zip">Download full source ZIP',
-        'href="https://github.com/dronimir/team-principal-tools">View full source on GitHub',
+assets = [
+    "assets/" + name
+    for name in (
+        "manifest.webmanifest",
+        "icon-192.png",
+        "icon-512.png",
+        "icon-512-maskable.png",
+        "apple-touch-icon.png",
+        "favicon.ico",
+        "mark.svg",
+        "formula.svg",
+        "finances.png",
+        "repairs.png",
+        "preview.png",
     )
+]
+# Recheck images and metadata for personal information before approving new artwork.
+if (
+    fingerprint(assets)
+    != "54f4e0aff5d5a404dbcabfd6184f1b1523dbbc5f8f0bd8449b0c20457f165e3b"
+):
+    raise ValueError(
+        "Review artwork and metadata before updating the asset fingerprint"
+    )
+(out / "assets").mkdir(exist_ok=True)
+for name in assets:
+    copyfile(name, out / name)
+assert set((out / "assets").iterdir()) == {out / a for a in assets}
+if hosted:
     url = "https://dronimir.github.io/team-principal-tools/"
     page = page.replace(
         "<style>",
+        f'<meta property="og:image" content="{url}assets/preview.png">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:alt" content="Team Principal career tools by Onimir with a blue Formula car">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
         f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n<style>',
     )
 else:
+    page = page.replace(
+        "</footer>",
+        '<a download href="Onimir-Source.zip">Download full source ZIP</a></footer>',
+    )
     downloads.append("Onimir-Source.zip")
     archive(
         downloads[-1],
@@ -101,6 +145,7 @@ else:
             "CareerInstaller.cs",
             "TestInstaller.cs",
             ".gitignore",
+            *assets,
         ],
     )
 for name in (editor, table, "Table.txt", "Editor.txt"):
@@ -109,7 +154,17 @@ for name in (editor, table, "Table.txt", "Editor.txt"):
     assert b"Onimir" in data
     if name in (editor, table):
         (out / name).write_bytes(data)
-build_installer(out)
+# Preserve the scanned installer during website-only releases.
+binary = out / installer
+if (
+    not binary.is_file()
+    or sha256(binary.read_bytes()).hexdigest()
+    != "685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf"
+    or fingerprint(["CareerInstaller.cs", "TestInstaller.cs", "windows.py", editor])
+    != "7ac1de91de74811b4fcf37b34e8dd1241f1f988258521d0122827f0f0ca75baa"
+    or Path(editor).read_bytes() not in binary.read_bytes()
+):
+    build_installer(out)
 archive("Onimir-Career-Editor.zip", [editor, "Editor.txt"])
 archive("Onimir-Cheat-Table.zip", [table, "Table.txt"])
 check(page.encode())
@@ -124,5 +179,6 @@ for name in downloads:
 assert {p.name for p in out.iterdir()} == set(downloads) | {
     "SHA256SUMS.txt",
     "index.html",
+    "assets",
 }
 print("".join(sums))
