@@ -33,7 +33,7 @@ First use
 Status and recovery
 
 1 Ready. 2 Menu. Load a career. 3 Waiting for the game interface. 4 Busy.
-Wait for loading or simulation to finish. On error (-1), failed shutdown or
+Wait for loading or simulation to finish. On error (-1 or 4294967295), failed shutdown or
 a persistent mismatch, stop and restart the game and Cheat Engine. Check the
 game version. Do not download replacement DLLs. A diagnostic may be written
 to the local temporary folder. Keep logs, screenshots and saves private.

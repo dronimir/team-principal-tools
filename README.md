@@ -6,7 +6,7 @@
 
 > **Windows warning** — The optional EXE is unsigned because this free project has not purchased a code-signing certificate. Microsoft Defender SmartScreen may report an unknown publisher or an unfamiliar download. A reputation warning alone does not mean malware was found. New files can trigger it even when signed. If warned, cancel and use [Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) for the same features. Keep security protections enabled. Stop if your antivirus reports a threat. [How Microsoft explains reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
-Microsoft Defender found no threats on 15 December 2026 in the installer with SHA-256 `fc235e9bde58ec3c721a7805b4800bd62ac6a9a2c251fe392fab147e1899fb25`. The result applies only to this file and does not guarantee safety.
+Microsoft Defender found no threats on 15 December 2026 in the installer with SHA-256 `685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf`. The result applies only to this file and does not guarantee safety.
 
 ## Career Mode · [Full guide](Editor.txt)
 

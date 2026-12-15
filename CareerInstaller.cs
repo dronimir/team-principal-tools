@@ -28,12 +28,18 @@ internal static class CareerInstaller
         {
             string suffix = n == 1 ? "" : " (" + n + ")";
             string path = Path.Combine(desktop, "Onimir Career Editor" + suffix + ".html");
+            if (Directory.Exists(path)) continue;
             if (File.Exists(path))
             {
-                var info = new FileInfo(path);
-                if ((info.Attributes & FileAttributes.ReparsePoint) == 0 &&
-                    info.Length == editor.Length && File.ReadAllBytes(path).SequenceEqual(editor))
-                    return path;
+                try
+                {
+                    var info = new FileInfo(path);
+                    if ((info.Attributes & FileAttributes.ReparsePoint) == 0 &&
+                        info.Length == editor.Length && File.ReadAllBytes(path).SequenceEqual(editor))
+                        return path;
+                }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
                 continue;
             }
             using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write))

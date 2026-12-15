@@ -1,6 +1,7 @@
 """Run after building the hosted download page."""
 
 from pathlib import Path
+from hashlib import sha256
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -9,6 +10,12 @@ from xml.etree import ElementTree
 from playwright.sync_api import sync_playwright
 
 root = Path("hosted").resolve()
+checks = (root / "SHA256SUMS.txt").read_text().splitlines()
+assert len(checks) == 5
+for line in checks:
+    digest, name = line.split("  ")
+    assert Path(name).name == name
+    assert sha256((root / name).read_bytes()).hexdigest() == digest
 installer = root / "Onimir-Career-Editor.exe"
 editor = Path("CareerEditor.html").read_bytes()
 assert (root / "CareerEditor.html").read_bytes() == editor
