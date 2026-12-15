@@ -18,7 +18,21 @@ for line in checks:
     assert sha256((root / name).read_bytes()).hexdigest() == digest
 installer = root / "Onimir-Career-Editor.exe"
 editor = Path("CareerEditor.html").read_bytes()
-assert (root / "CareerEditor.html").read_bytes() == editor
+online = (root / "CareerEditor.html").read_bytes()
+assert online.split(b"<script>")[1] == editor.split(b"<script>")[1]
+coffee = "https://buymeacoffee.com/onimir"
+assert Path("README.md").read_text(encoding="utf-8").count(coffee) == 2
+
+
+def check_support(page):
+    links = page.locator(f'a[href="{coffee}"]')
+    assert links.count() == 2
+    for link in links.all():
+        assert link.get_attribute("rel") == "noopener noreferrer"
+        assert link.locator("img").evaluate("img => img.naturalWidth === 192")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 assert installer.read_bytes().count(editor) == 1
 assert (root / "TeamPrincipal-EN.CT").read_bytes() == Path(
     "TeamPrincipal-EN.CT"
@@ -42,6 +56,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     for width in (320, 360, 768, 1024, 1440):
         page.set_viewport_size(dict(width=width, height=820))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
+        check_support(page)
         assert page.locator("a[download]").count() == 4
         for link in page.locator("a[download]").all():
             with page.expect_download(timeout=4000) as down:
@@ -75,6 +90,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             assert entry.findtext("Description").strip('"') in table
         page.locator('a[href="CareerEditor.html"]').click()
         assert page.locator("#file").is_visible()
+        check_support(page)
     browser.close()
     server.shutdown()
 print("Downloads, guides, all table entries and direct editor passed on all layouts")

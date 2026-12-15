@@ -4,11 +4,21 @@
 
 [Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) · [Downloads and all features](https://dronimir.github.io/team-principal-tools/) · [SHA-256 checksums](https://dronimir.github.io/team-principal-tools/SHA256SUMS.txt)
 
+[![Buy me a coffee](assets/coffee.svg)](https://buymeacoffee.com/onimir)
+
 **No Python installation is needed to play.** Both tools are free, unofficial English previews by Onimir. Make a manual backup and use one tool at a time.
 
 > **Windows warning** — The optional EXE is unsigned because this free project has not purchased a code-signing certificate. Microsoft Defender SmartScreen may report an unknown publisher or an unfamiliar download. A reputation warning alone does not mean malware was found. New files can trigger it even when signed. If warned, cancel and use [Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) for the same features. Keep security protections enabled. Stop if your antivirus reports a threat. [How Microsoft explains reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
 Microsoft Defender found no threats on 15 December 2026 in the installer with SHA-256 `685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf`. The result applies only to this file and does not guarantee safety.
+
+## Choose a tool
+
+| What you want to do | Open or download | Requirements |
+| --- | --- | --- |
+| Edit a saved career | [Open in browser](https://dronimir.github.io/team-principal-tools/CareerEditor.html) | A manual Formula save |
+| Work offline | [Career Editor ZIP](https://dronimir.github.io/team-principal-tools/Onimir-Career-Editor.zip) | Extract and open the HTML file |
+| Change a live session | [Cheat Engine table and guide](https://dronimir.github.io/team-principal-tools/Onimir-Cheat-Table.zip) | Windows and Cheat Engine |
 
 ## Career Mode · [Full guide](Editor.txt)
 
@@ -40,3 +50,10 @@ The source includes the editor, the readable table, the installer and the packag
 * On Windows with the .NET Framework compiler, or WSL with Windows interop, run `python -B release.py --github` using Python 3.10+ to generate hosted. Omit the flag for a local preview with source ZIP. The compiler embeds the same CareerEditor.html. Independent builds can have different EXE hashes.
 * Run `python check.py TeamPrincipal-EN.CT` with lupa. Run `python test_release.py` and `python test_editor.py path/to/manual.json` with Playwright and Chromium. Use local saves only.
 * Compare downloaded files with SHA256SUMS.txt using `Get-FileHash` in PowerShell. A matching SHA-256 confirms matching bytes, not publisher identity or safety.
+
+
+## Support Onimir
+
+Both tools and all guides are free. If they saved you time, a coffee helps me test updates and keep the instructions current.
+
+[![Buy me a coffee](assets/coffee.svg)](https://buymeacoffee.com/onimir)

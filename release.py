@@ -71,10 +71,16 @@ entries = "\n".join(
     + "</ul></details>"
     for title, values in groups.items()
 )
+coffee = (
+    '<a href="https://buymeacoffee.com/onimir" target="_blank" rel="noopener noreferrer">'
+    '<img src="assets/coffee.svg" alt="Buy me a coffee" width="192" height="46"></a>'
+)
 page = (
     Path("index.html")
     .read_text(encoding="utf-8")
     .replace("<!-- TABLE ENTRIES -->", entries)
+    .replace("<!-- SUPPORT TOP -->", coffee)
+    .replace("<!-- SUPPORT BOTTOM -->", coffee)
 )
 downloads = [
     editor,
@@ -92,6 +98,7 @@ assets = [
         "icon-512-maskable.png",
         "apple-touch-icon.png",
         "favicon.ico",
+        "coffee.svg",
         "mark.svg",
         "formula.svg",
         "finances.png",
@@ -102,7 +109,7 @@ assets = [
 # Recheck images and metadata for personal information before approving new artwork.
 if (
     fingerprint(assets)
-    != "54f4e0aff5d5a404dbcabfd6184f1b1523dbbc5f8f0bd8449b0c20457f165e3b"
+    != "2191f50bc11f5dc3fdd1205ed32315fb4014cff9b9397fb0e2550917a8d43f53"
 ):
     raise ValueError(
         "Review artwork and metadata before updating the asset fingerprint"
@@ -152,6 +159,26 @@ for name in (editor, table, "Table.txt", "Editor.txt"):
     data = Path(name).read_bytes()
     check(data)
     assert b"Onimir" in data
+    if hosted and name == editor:
+        # Keep the downloadable ZIP and scanned installer self-contained.
+        data = (
+            data.decode()
+            .replace("style-src", "img-src 'self'; style-src")
+            .replace(
+                "<main>",
+                '<main><nav style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px"><a href="index.html">← Tools and guides</a>'
+                + coffee
+                + "</nav>",
+            )
+            .replace(
+                "</main>",
+                '<div style="text-align:center"><p>Enjoying the editor? Support Onimir.</p>'
+                + coffee
+                + "</div></main>",
+            )
+            .encode()
+        )
+        check(data)
     if name in (editor, table):
         (out / name).write_bytes(data)
 # Preserve the scanned installer during website-only releases.

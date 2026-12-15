@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Career Editor · Team Principal · Onimir</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2fa;color:#142747;font:17px/1.5 "Segoe UI",sans-serif}
@@ -19,7 +19,7 @@ input[type=checkbox]{width:21px;height:21px;flex-shrink:0}#error{color:#a01333}s
 h2,details{overflow-wrap:anywhere}#notice{color:#075743} :focus-visible{outline:3px solid #c25300;outline-offset:3px}
 @media(max-width:600px){section,header,form{padding:20px}svg{opacity:.26}main{margin:16px auto}}
 </style>
-<main>
+<main><nav style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px"><a href="index.html">← Tools and guides</a><a href="https://buymeacoffee.com/onimir" target="_blank" rel="noopener noreferrer"><img src="assets/coffee.svg" alt="Buy me a coffee" width="192" height="46"></a></nav>
 <header>
 <svg viewBox="0 0 300 250" aria-hidden="true"><path d="M56 185 102 37Q106 22 120 34L255 149Q270 165 249 173L166 208Q142 218 150 193L174 129Q183 102 156 112L124 124 78 196Q48 234 56 185Z" fill="none" stroke="currentColor" stroke-width="14"/><path d="M81 105 102 37Q106 22 120 34L161 69" fill="none" stroke="#73efdb" stroke-width="14"/></svg>
 <strong>Team Principal</strong><h1>Career Editor</h1>Career Mode by Onimir
@@ -42,7 +42,7 @@ h2,details{overflow-wrap:anywhere}#notice{color:#075743} :focus-visible{outline:
 <div role="status" id="notice"></div>
 </form>
 <footer>Unofficial tool · Keep the original backup. Copy the download into the saves folder under a new name before launching the game.</footer>
-</main>
+<div style="text-align:center"><p>Enjoying the editor? Support Onimir.</p><a href="https://buymeacoffee.com/onimir" target="_blank" rel="noopener noreferrer"><img src="assets/coffee.svg" alt="Buy me a coffee" width="192" height="46"></a></div></main>
 <script>
 'use strict'
 /** @typedef {Record<string, any>} Data */
