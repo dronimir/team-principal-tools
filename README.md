@@ -2,7 +2,7 @@
 
 # Team Principal: A Racing Manager — Career Editor and Cheat Engine table
 
-[Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) · [Downloads and all features](https://dronimir.github.io/team-principal-tools/) · [SHA-256 checksums](https://dronimir.github.io/team-principal-tools/SHA256SUMS.txt)
+[Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) · [Full features list](#full-features-list) · [Downloads and guides](https://dronimir.github.io/team-principal-tools/) · [SHA-256 checksums](https://dronimir.github.io/team-principal-tools/SHA256SUMS.txt)
 
 [![Buy me a coffee](assets/coffee.svg)](https://buymeacoffee.com/onimir)
 
@@ -42,6 +42,75 @@ Microsoft Defender found no threats on 15 December 2026 in the installer with SH
 5. Unfreeze values and turn off S+ and live sync before switching careers or closing the tools. Completed changes remain until you restore a backup.
 
 [Full command list](https://dronimir.github.io/team-principal-tools/#table-guide). Live play and in-game reloading are unverified.
+
+## Full features list
+
+**Both** means the Career Editor and the Cheat Engine table. **Table only** requires Cheat Engine on Windows. Use one tool at a time and back up your manual save first.
+
+### 💰 Finances & Reputation
+
+- **Both** — Edit cash, season budget, team prestige and board confidence.
+- **Both** — Clear loans and reset the negative balance streak.
+- **Table only** — Freeze any of these four values. The game may recalculate budget and prestige.
+- **Table only** — Add $100 million or $500 million, or set your balance to $1 billion.
+
+### 🏢 Headquarters & Facilities
+
+- **Both** — Reset facility wear.
+- **Table only** — Upgrade every facility by one level or maximize all levels. Both options exclude the engine plant.
+- **Table only** — Finish current construction immediately.
+
+### 🏎️ Car Performance
+
+- **Both** — Repair owned car, engine, supplier and ERS parts to 100%, including destroyed parts with condition data.
+- **Table only** — Edit or freeze pace, braking, acceleration, tyre management and chassis reliability for the current session.
+- **Table only** — Add 5 points to all chassis stats for a lasting upgrade, capped at 100.
+
+### ⚙️ Engine & Development
+
+- **Both** — Add 5 points to power, reliability and fuel efficiency on owned engines, capped at 100.
+- **Table only** — Finish the current or future chassis project.
+- **Table only** — Complete all aerodynamic projects in the design phase.
+- **Table only** — Finish the factory production queue.
+- **Table only** — Maximize ERS research and create a new design.
+
+### 🏁 Race Setup
+
+- **Table only** — Enable automatic S+ setup for the selected Formula driver in the pits.
+- **Table only** — Ask the chief mechanic for advice during practice, testing or qualifying to apply the recommended setup.
+
+### 👨‍✈️ Drivers
+
+- **Both** — Maximize cornering, braking, consistency, smoothness and control at 20. Set talent to 100.
+- **Both** — Set annual pay to $100,000 per driver.
+- **Table only** — Raise driving skills by 1 point and talent by 5.
+- **Table only** — Boost long-term morale.
+- **Table only** — Extend contracts by two years and cancel deals with other teams.
+
+### 👨‍🔧 Staff
+
+- **Both** — Maximize staff skills and talent at 20.
+- **Both** — Set annual pay to $100,000 per staff member.
+- **Table only** — Raise skills and talent by 1 point.
+- **Table only** — Boost long-term morale.
+- **Table only** — Extend contracts by two years and cancel deals with other teams.
+
+### 🤝 Sponsors & Negotiations
+
+- **Table only** — Extend sponsor agreements by two seasons.
+- **Table only** — Double current sponsor payments.
+- **Table only** — Maximize sponsor happiness and unblock sponsors.
+- **Table only** — Remove minimum prestige requirements across the sponsor market.
+- **Table only** — Reset cooldowns and irritation in unresolved personnel negotiations. Restore attempts unless talks have failed.
+
+### 🛠️ Additional Features
+
+- **Editor only** — Edit a manual Formula save locally in your browser, online or offline.
+- **Editor only** — Reset your edits or export a new copy without overwriting the original.
+- **Table only** — Detect the active team, edit values in real time and freeze numeric values.
+- **Both** — Free to use, with publicly available source code and no separate Python installation.
+
+The editor changes current contracts only. The table can also affect future signings. Both tools are unofficial single-player previews. Live gameplay and reloading edited saves in the game remain unverified.
 
 ## For developers only
 
