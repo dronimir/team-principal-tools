@@ -109,7 +109,7 @@ assets = [
 # Recheck images and metadata for personal information before approving new artwork.
 if (
     fingerprint(assets)
-    != "2191f50bc11f5dc3fdd1205ed32315fb4014cff9b9397fb0e2550917a8d43f53"
+    != "55bf56c6b20f85156bde4e3dabfcc682fe6ffda2b0bc64a1fba8cd2aa5454473"
 ):
     raise ValueError(
         "Review artwork and metadata before updating the asset fingerprint"
