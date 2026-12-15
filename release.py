@@ -28,6 +28,13 @@ def check(data):
         )
 
 
+def fingerprint(files):
+    digest = sha256()
+    for path in sorted(files):
+        digest.update(sha256(Path(path).read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def archive(filename, files):
     with ZipFile(out / filename, "w") as z:
         for name in files:
@@ -89,6 +96,14 @@ assets = [
         "preview.png",
     )
 ]
+# Recheck images and metadata for personal information before approving new artwork.
+if (
+    fingerprint(assets)
+    != "54f4e0aff5d5a404dbcabfd6184f1b1523dbbc5f8f0bd8449b0c20457f165e3b"
+):
+    raise ValueError(
+        "Review artwork and metadata before updating the asset fingerprint"
+    )
 (out / "assets").mkdir(exist_ok=True)
 for name in assets:
     copyfile(name, out / name)
@@ -142,6 +157,8 @@ if (
     not binary.is_file()
     or sha256(binary.read_bytes()).hexdigest()
     != "685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf"
+    or fingerprint(["CareerInstaller.cs", "TestInstaller.cs", "windows.py", editor])
+    != "7ac1de91de74811b4fcf37b34e8dd1241f1f988258521d0122827f0f0ca75baa"
     or Path(editor).read_bytes() not in binary.read_bytes()
 ):
     build_installer(out)

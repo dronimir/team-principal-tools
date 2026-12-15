@@ -36,6 +36,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch()
     page = browser.new_page()
+    page.goto((root / "index.html").as_uri())
+    page.locator("nav a").first.click()
+    assert page.url == (root / "index.html").as_uri() + "#top"
     for width in (320, 360, 768, 1024, 1440):
         page.set_viewport_size(dict(width=width, height=820))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
