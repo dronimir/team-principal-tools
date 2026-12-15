@@ -1,18 +1,51 @@
-Team Principal | Career Editor
+Team Principal | Career Mode save editor
 English preview by Onimir
 
-1. Close the game and back up your saves outside the game folder.
-2. Extract the ZIP. Open CareerEditor.html in a current desktop browser.
-3. Choose a manual Formula career JSON file (save schema 3).
-   In Steam, right-click the game and select Manage → Browse local files.
-   Open the saves folder.
-4. Check the team name. Change the values and tick the actions you want.
-   Pay and skill actions affect people currently contracted to your team.
-5. Click Download edited copy. Each export starts from the original.
-6. Put the edited file in saves under a unique name. Keep the original.
-   Check the team and week in the game before continuing.
+No Python installation, Cheat Engine or account required. The editor runs in
+your browser and processes files locally. You can use it without a connection.
 
-The editor works offline. It has no upload, tracking or installation step.
-The game may recalculate some fields. Oval and spectator saves are unsupported.
-This preview was tested through export. In-game reload remains unverified.
-If the copy does not load, return to your backup.
+Choose one way to start
+
+• Online — Select Open in browser on the project page. No installation.
+• Offline ZIP — Extract all, then open CareerEditor.html in a current desktop
+  browser. Keep this file anywhere. Remove the file to uninstall.
+• Windows — Open Onimir-Career-Editor.exe once. It places Onimir Career Editor.html
+  on your desktop and opens it in your default browser. Open the desktop file
+  next time. If the name is taken by different content, look for a numbered copy.
+  Remove that HTML file to uninstall. No background service or startup task.
+
+The optional EXE is unsigned. This free project has not purchased a code-signing
+certificate. SmartScreen may flag an unfamiliar publisher or a new download.
+A reputation warning alone is not a malware detection. If warned, cancel and use
+Open in browser instead. Do not ignore antivirus detections or disable protection.
+
+Edit a career
+
+1. Make a manual save, close the game and back up your saves outside its folder.
+2. In your Steam Library, right-click Team Principal, choose Manage → Browse
+   local files and open saves. Note the folder and your manual .json filename.
+3. In the editor, click Choose File. Open that file and check your team name.
+   Use a Formula career, save schema 3, up to 64 MiB. Oval, spectator and
+   incompatible saves are rejected. Only available fields appear.
+4. Type new values or tick any actions below. Cash and budget are in millions.
+   Enter 50 to set $50 million. Reset restores the imported values on screen.
+5. Click Download edited copy. Each export starts from the original, so repeated
+   clicks do not stack upgrades. Look in Downloads for a file ending _Edited.json.
+6. Copy the download into saves under a unique name. Never replace the original.
+   Start the game, load your copy and confirm the team, week and changed values.
+   If the copy fails to load, use your original. In-game reload is unverified.
+
+All controls
+
+• Edit cash, season budget, prestige and board confidence. The game may
+  recalculate budget and prestige.
+• Clear loans and reset the negative balance streak. Reset facility wear.
+• Repair owned car, engine, supplier and ERS parts to 100% condition, including
+  destroyed parts with a condition value.
+• Add 5 to owned engine power, reliability and fuel efficiency, capped at 100.
+• Current drivers — Max cornering, braking, consistency, smoothness and control
+  to 20 and talent to 100. Separately set annual pay to $0.1M per driver.
+• Current staff — Max skill and talent ratings to 20. Separately set annual
+  pay to $0.1M per staff member. Future-only contracts stay unchanged.
+
+Use one tool at a time. Live freezing and S+ setup require the separate table.
