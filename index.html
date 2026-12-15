@@ -16,8 +16,15 @@ svg{position:absolute;width:43%;right:-6%;top:-20%;transform:rotate(-14deg);colo
 h1{font:italic 900 clamp(36px,7vw,72px)/1 Arial,sans-serif;letter-spacing:-.05em;margin:16px 0}
 header>*:not(svg){position:relative}section{display:flex;flex-wrap:wrap;background:white}
 article{flex:1 1 310px;padding:4%;display:flex;flex-direction:column;border-bottom:3px solid #d5dfed}
-h2,p{margin:0 0 16px}a{margin-top:auto;align-self:start;background:#154fca;color:white;text-decoration:none;padding:14px 20px;font-weight:bold;border-radius:9px}
-a:hover,a:focus{background:#103888;text-decoration:underline}small,footer{font-size:16px;color:#455777;padding:16px 0}
+h2,p{margin:0 0 16px}a.button{display:inline-block;margin-top:auto;align-self:start;background:#154fca;color:white;text-decoration:none;padding:14px 20px;font-weight:bold;border-radius:9px}
+a{color:#154fca;text-underline-offset:3px}a.button:hover,a.button:focus{background:#103888;text-decoration:underline}small,footer{font-size:16px;color:#455777;padding:16px 0}
+section article{gap:12px}article p{max-width:72ch}h3{margin:18px 0 6px}
+aside{background:#fff4d9;border-left:5px solid #d9901a;padding:20px;margin:12px 0}
+details{border-top:1px solid #d5dfed;padding:12px 0}
+summary{cursor:pointer;color:#143e89;font-weight:bold}
+li{margin:8px 0}article,footer{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #c25300;outline-offset:3px}
+a.button{margin-bottom:4px}code{font-size:.92em}footer a{font-weight:bold}
 @media(max-width:650px){main{margin:18px auto}svg{opacity:.26}article,header{padding:24px}}
 </style>
 <main>
@@ -27,21 +34,67 @@ a:hover,a:focus{background:#103888;text-decoration:underline}small,footer{font-s
 Free English tools for Team Principal: A Racing Manager
 </header>
 <section>
-<article id="save-editor"><h2>Offline save editor</h2><p>Change your balance, repair parts and adjust driver or staff skills. Open a Formula save in your browser and download an edited copy.</p>
-<small>Offline HTML file · Formula save schema 3<br>No Cheat Engine required</small>
-<a download href="Onimir-Career-Editor.zip">Download editor ZIP</a></article>
-<article id="cheat-table"><h2>Cheat Engine table</h2><p>Edit live values, manage contracts and try S+ setup with chief mechanic advice while your driver is in the pits.</p>
-<small>Windows · Requires Cheat Engine<br>Contains scripts that modify the running game</small>
-<a download href="Onimir-Cheat-Table.zip">Download table ZIP</a></article>
+<article id="save-editor"><h2>Career Mode editor</h2>
+<p>Change a saved career with the game closed. Your save stays on your device. No Python installation or Cheat Engine needed.</p>
+<a class="button" href="CareerEditor.html">Open in browser</a>
+<a download href="Onimir-Career-Editor.zip">Download offline editor ZIP</a>
+<a href="#career-guide">Windows installer and editor guide</a></article>
+<article id="cheat-table"><h2>Cheat Engine table</h2>
+<p>Edit a running Windows career. Requires Cheat Engine. The table runs scripts in the game and needs no separate Python download.</p>
+<a class="button" download href="TeamPrincipal-EN.CT">Download .CT file</a>
+<a download href="Onimir-Cheat-Table.zip">Download table ZIP with guide</a>
+<a href="#table-guide">Setup and all live commands</a></article>
 </section>
-<article>
+<article id="career-guide">
 <h2>How to edit a Team Principal save</h2>
-<p>Back up your career and close the game. In Steam, right-click Team Principal and select Manage → Browse local files. Open the saves folder and find a manual Formula save.</p>
-<p>Extract the editor ZIP and open CareerEditor.html in your browser. Select the JSON file, check your team name and make your changes. Download the edited copy and put it in the saves folder under a new name. The editor runs locally and never uploads your save.</p>
-<h2>How does the S+ setup option work?</h2>
-<p>The S+ option is part of the Windows Cheat Engine table (.CT). In Formula practice, testing or qualifying, select your driver in the pits. With S+ enabled, open chief mechanic advice. The option applies only to the selected driver.</p>
-<h2>Which version should I download?</h2>
-<p>Choose the editor to change a saved career without Cheat Engine. It supports Formula save schema 3. Choose the table for live values, sponsor contracts, development and setup advice. It expects the Windows game with Python 3.13. Use one tool at a time.</p>
+<p>Open in browser for immediate access. For offline use, extract the editor ZIP and double-click <strong>CareerEditor.html</strong>. All versions use the same editor.</p>
+<h3>Optional Windows installation</h3>
+<p>Open the installer once. It places <strong>Onimir Career Editor.html</strong> on your desktop and opens it in your default browser. A numbered copy protects existing files. Next time, open the desktop file. Remove it to uninstall.</p>
+<aside><strong>Windows may show a SmartScreen warning</strong>
+<p>This free project has not purchased a code-signing certificate, so the optional EXE is unsigned. Windows may flag an unknown publisher or a new file with little download history. A reputation warning alone is not a malware detection.</p>
+<p>If warned, cancel and use <strong>Open in browser</strong> above. Keep your protection on. If an antivirus reports a threat, stop and do not run the file.</p>
+<a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft’s explanation of SmartScreen</a></aside>
+<p><a download href="Onimir-Career-Editor.exe">Download Windows installer (.exe)</a></p>
+<details><summary>Verify the download</summary>
+<p>In the folder containing the download, open PowerShell and run <code>Get-FileHash .\Onimir-Career-Editor.exe</code>. Compare the result with <a href="SHA256SUMS.txt">the SHA-256 list</a>. A match confirms the file contents, not its safety or publisher. If it differs, do not open it.</p>
+<p>Microsoft Defender found no threats on 15 December 2026 in the installer with SHA-256 <code>685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf</code>. This scan applies only to that file and cannot guarantee safety.</p></details>
+<h3>From a manual save to a new career file</h3>
+<ol>
+<li>Make a manual save, close the game and back up your saves outside the game folder.</li>
+<li>In the Steam Library, right-click Team Principal → Manage → Browse local files. Open <strong>saves</strong> and locate the manual <strong>.json</strong> file.</li>
+<li>In the editor, click <strong>Choose File</strong> and select that save. Check the team name. Formula career saves with schema 3 up to 64 MiB are supported. Oval and spectator saves are excluded.</li>
+<li>Type values or tick actions. Enter <strong>50</strong> for $50 million. Reset restores the imported values. Each export starts from the original, so repeated downloads do not stack upgrades.</li>
+<li>Click <strong>Download edited copy</strong>. Find the file ending in <strong>_Edited.json</strong> in Downloads. Copy it into saves with a unique name. Keep the original.</li>
+<li>Start Team Principal, load the copy and check your team, week and changes. If the game cannot load it, return to your backup.</li>
+</ol>
+<h3>Everything you can change in Career Mode</h3>
+<ul>
+<li><strong>Finances and reputation.</strong> Set cash, season budget, prestige and board confidence. Clear loans and reset the negative balance streak. The game may recalculate budget and prestige.</li>
+<li><strong>Headquarters and parts.</strong> Reset facility wear. Repair owned car, engine, supplier and ERS parts to 100%, including destroyed parts with condition data.</li>
+<li><strong>Engines.</strong> Add 5 to power, reliability and fuel efficiency, capped at 100.</li>
+<li><strong>Drivers.</strong> Set cornering, braking, consistency, smoothness and control to 20 and talent to 100. Separately set each annual salary to $0.1M.</li>
+<li><strong>Staff.</strong> Raise skills and talent to 20. Separately set each annual salary to $0.1M.</li>
+</ul>
+<p>Only available controls appear. Pay and skill actions apply to current contracts. Future-only signings are unchanged.</p>
 </article>
-<footer><p><a style="display:inline-block" download href="Onimir-Source.zip">Download full source ZIP</a></p>Back up your saves first. Each ZIP includes instructions. These unofficial previews have been tested outside the live game. Compatibility after game updates may change.</footer>
+<article id="table-guide">
+<h2>How to use the Cheat Engine table</h2>
+<ol>
+<li>Back up your manual save and close the editor. If necessary, install <a href="https://www.cheatengine.org/downloads.php">Cheat Engine from its official site</a>. Review the installer options. Keep security protections enabled.</li>
+<li>Start Team Principal on Windows, load a single-player career and wait for the game to finish loading. Close any existing Cheat Engine session.</li>
+<li>Open <strong>TeamPrincipal-EN.CT</strong> directly or extract it from the table ZIP. If double-clicking does not open it, use File → Load in a fresh Cheat Engine session. Never use a session attached to another application.</li>
+<li>Review the Lua prompt. The table executes scripts in the game. Allow it only if you trust the source. Tick <strong>[Enable] Team Principal live sync</strong>. Check <strong>Active team</strong> and wait for <strong>Status 1</strong>.</li>
+<li>Double-click a number to edit it. Tick its box to freeze the value and untick to release. Trigger one-time actions one at a time and check <strong>Last action</strong> before continuing.</li>
+<li>Before changing careers, returning to the menu or quitting, unfreeze all values, disable S+ and then turn off live sync. Save separately to keep changes. Disabling the table does not undo completed actions.</li>
+</ol>
+<h3>S+ setup in Formula</h3>
+<p>During practice, testing or qualifying, select your driver in the pits. Enable S+ setup, open the setup panel and ask the chief mechanic for advice. If the advice panel was open, close it and reopen it. Check Last action. Only the selected driver is affected.</p>
+<h3>Status and troubleshooting</h3>
+<p><strong>1</strong> Ready. <strong>2</strong> Load a career. <strong>3</strong> Waiting for the game interface. <strong>4</strong> Busy, wait for the simulation. <strong>−1 or 4294967295</strong> Error.</p>
+<p>If an error persists or shutdown fails, restart the game and Cheat Engine. The table uses the compatible game’s built-in Python 3.13 runtime. Installing Python separately will not fix a game update. Avoid replacement DLLs. Keep local diagnostic logs private.</p>
+<h3>All live controls</h3>
+<p>Session chassis values can be recalculated. Use Chassis +5 for lasting changes. Contract actions can affect future signings. The sponsor prestige action applies across the market.</p>
+<!-- TABLE ENTRIES -->
+</article>
+<footer><p><a download href="Onimir-Source.zip">Download full source ZIP</a></p>Unofficial English previews by Onimir. Use one tool at a time. Live gameplay and in-game reloading are unverified. Keep your original backup.</footer>
 </main></html>

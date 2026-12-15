@@ -1,22 +1,65 @@
 Team Principal | Cheat Engine table
 English preview by Onimir
 
-For offline, single-player careers on Windows. Back up your saves first.
-This table contains executable scripts and changes the running game.
-Only open a trusted copy. Cheat Engine is required and is not included.
+Windows single-player careers only. No Python installation is needed.
+The table uses the runtime bundled with the compatible Windows game. It
+requires Cheat Engine, which is not included. Installing Python separately
+will not fix an incompatible game update.
 
-1. Launch the game and load a career. Start a fresh Cheat Engine session.
-   Never use a session already attached to another application.
-2. Open TeamPrincipal-EN.CT. Review the Lua prompt before accepting.
-   Enable Team Principal live sync and confirm the active team and status.
-3. Wait for status 1. Use one action at a time and check Last action.
-   Cash values are in millions. The game may recalculate temporary values.
-4. For S+ in Formula, select your driver in the pits, enable S+ setup
-   and open chief mechanic advice in practice, testing or qualifying.
-5. Unfreeze fields and turn off S+ and live sync before changing career
-   or closing Cheat Engine. If stopping fails, restart the game.
+First use
 
-Designed for TeamPrincipal.exe with Python 3.13. Updates can break support.
-If an error occurs the table may write a local diagnostic in the temporary
-folder. Keep logs private. Do not share saves or screenshots with personal data.
-The English release was checked in isolated tests, not in a live game.
+1. Make a manual save. Back it up outside the game folder. Close the save editor.
+2. If you need Cheat Engine, get it from the official Cheat Engine downloads
+   page and review the installer options. Keep your security protections on.
+3. Start Team Principal and load the career you want to edit. Wait for the
+   week to finish advancing. Close any existing Cheat Engine session.
+4. Download TeamPrincipal-EN.CT directly or extract the table ZIP. Double-click
+   the .CT file if associated with Cheat Engine. Otherwise start a fresh copy
+   of Cheat Engine, select File → Load and choose TeamPrincipal-EN.CT.
+5. The table contains executable scripts that change the running game. Review
+   the Lua prompt. Allow this table only if you trust the source. Never attach
+   to another application. Tick [Enable] Team Principal live sync.
+6. Confirm Active team and wait for Status 1. Double-click a value to edit it.
+   Tick the box next to a numeric value to freeze it. Untick to release it.
+   For a one-time action, tick its row once and read Last action before the next.
+7. For S+ in Formula practice, testing or qualifying, select your driver in
+   the pits, enable S+ setup, open the setup panel and ask the chief mechanic
+   for advice. If advice was open, close it and reopen it. Check Last action.
+8. To finish, unfreeze all values, disable S+ and then disable live sync.
+   Do this before switching careers, returning to the menu or closing Cheat
+   Engine. Save separately if you want to keep changes. Disabling the table
+   does not reverse completed actions. Restore your backup to undo them.
+
+Status and recovery
+
+1 Ready. 2 Menu. Load a career. 3 Waiting for the game interface. 4 Busy.
+Wait for loading or simulation to finish. On error (-1 or 4294967295), failed shutdown or
+a persistent mismatch, stop and restart the game and Cheat Engine. Check the
+game version. Do not download replacement DLLs. A diagnostic may be written
+to the local temporary folder. Keep logs, screenshots and saves private.
+The English release was tested outside a live game. Updates may affect it.
+
+All features
+
+• Live values — Edit or freeze cash and budget in millions, team prestige
+  and board confidence. Budget and prestige may be recalculated.
+• Session chassis — Pace, braking, acceleration, tyre management and
+  chassis reliability. Use Chassis +5 for lasting changes.
+• Cash — Add $100M or $500M, set $1B, or clear loans and the negative streak.
+• Headquarters — Add one level or max all facilities except the engine plant.
+  Finish construction or reset wear.
+• Development — Finish current or future chassis, finish aero designs,
+  complete queued production, or max ERS research and create a design.
+• Parts — Add 5 to chassis stats up to 100, repair all parts, or add 5 to
+  owned engine power, reliability and fuel efficiency up to 100.
+• Drivers — Max five driving skills to 20 and talent to 100, or increase
+  skills by 1 and talent by 5. Staff — Max skills and talent to 20 or add 1.
+• Contracts — For drivers and staff separately, retain for two more years
+  and cancel outside deals, boost morale long term, or set pay to $0.1M/year.
+  The live table can include future signings. Check contracts before saving.
+• Sponsors — Extend by two seasons, double current payments, maximize happiness
+  and unblock sponsors, or remove minimum prestige across the sponsor market.
+• Talks — Reset cooldowns and irritation in unresolved personnel negotiations.
+  Reset attempts except for failed talks.
+• S+ setup — Apply the recommended setup for the selected driver in the pits.
+  Feedback depends on the active setup and session.

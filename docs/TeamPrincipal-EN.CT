@@ -1,0 +1,981 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>1</ID>
+      <Description>"[Enable] Team Principal live sync | Onimir"</Description>
+      <Options moHideChildren="1"/>
+      <LastState/>
+      <Color>008000</Color>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>{$lua}
+if syntaxcheck then return end
+
+[ENABLE]
+if not tpAttachToGame() then
+  showMessage("TeamPrincipal.exe with python313.dll was not found.\nStart the game before enabling the table.")
+  error("TeamPrincipal.exe not found")
+end
+
+local ok, err = autoAssemble([[
+alloc(tp_bridge, $40000)
+registersymbol(tp_bridge)
+label(tp_py_exec)
+registersymbol(tp_py_exec)
+label(tp_data)
+registersymbol(tp_data)
+label(tp_codebuf)
+registersymbol(tp_codebuf)
+
+tp_bridge:
+tp_py_exec:
+  push rbp
+  mov rbp, rsp
+  sub rsp, 40
+  mov rcx, tp_codebuf
+  mov [rbp-08], rcx
+  mov rax, python313.PyGILState_Ensure
+  call rax
+  mov [rbp-10], eax
+  mov rcx, [rbp-08]
+  mov rax, python313.PyRun_SimpleString
+  call rax
+  mov [rbp-18], eax
+  mov ecx, [rbp-10]
+  mov rax, python313.PyGILState_Release
+  call rax
+  mov eax, [rbp-18]
+  add rsp, 40
+  pop rbp
+  ret
+
+align 10
+tp_data:
+  dq 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+
+align 10
+tp_codebuf:
+  db 0
+]])
+if not ok then
+  showMessage("Auto Assembler error: " .. tostring(err))
+  error("Auto Assembler failed")
+end
+
+local dataAddr = getAddress("tp_data")
+local codeAddr = getAddress("tp_codebuf")
+local pyCode = tpBuildBridgePython(dataAddr)
+if #pyCode &gt; 0x3E000 then
+  error("Python bridge script too large: " .. #pyCode)
+end
+local wrote = writeString(codeAddr, pyCode)
+writeBytes(codeAddr + #pyCode, 0)
+-- Stop if the null-terminated script is incomplete to prevent a crash.
+if not wrote or readString(codeAddr, #pyCode + 1) ~= pyCode then
+  showMessage("Script copy failed. Activation cancelled to prevent a crash.")
+  error("Incomplete script copy")
+end
+
+local res = executeCodeEx(0, 5000, getAddress("tp_py_exec"))
+if res == nil or res ~= 0 then
+  showMessage("Python bridge failed to start (code " .. tostring(res) .. ").")
+end
+
+[DISABLE]
+local setup = getAddressList().getMemoryRecordByID(154)
+if setup and setup.Active then setup.Active = false end
+local dataAddr = getAddressSafe("tp_data")
+local acked = (dataAddr == nil)
+if dataAddr ~= nil then
+  writeInteger(dataAddr + 0x54, 1)
+  for i = 1, 50 do
+    local v = readInteger(dataAddr + 0x4C)
+    if v == -2 or v == 0xFFFFFFFE then acked = true break end
+    sleep(100)
+  end
+end
+if not acked then
+  showMessage("No stop confirmation. Memory retained to avoid a crash. Restart the game before enabling again.")
+  return
+end
+autoAssemble([[
+unregistersymbol(tp_codebuf)
+unregistersymbol(tp_data)
+unregistersymbol(tp_py_exec)
+unregistersymbol(tp_bridge)
+dealloc(tp_bridge)
+]])
+</AssemblerScript>
+      <CheatEntries><CheatEntry><ID>101</ID><Description>"Active team"</Description><Color>808080</Color><VariableType>String</VariableType><Length>64</Length><Unicode>0</Unicode><CodePage>0</CodePage><ZeroTerminate>1</ZeroTerminate><Address>tp_data+60</Address></CheatEntry><CheatEntry><ID>102</ID><Description>"Last action"</Description><Color>808080</Color><VariableType>String</VariableType><Length>64</Length><Unicode>0</Unicode><CodePage>0</CodePage><ZeroTerminate>1</ZeroTerminate><Address>tp_data+A0</Address></CheatEntry><CheatEntry><ID>103</ID><Description>"Status (1 ready, 2 menu, 3 waiting for game hook, 4 busy, -1 error)"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>4 Bytes</VariableType><Address>tp_data+4C</Address></CheatEntry><CheatEntry><ID>154</ID><Description>"[S+ setup] Ask the chief mechanic for advice with your selected driver in the pits"</Description><Color>008000</Color><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+local addr = getAddressSafe("tp_data")
+if not addr or not writeInteger(addr + 0x5C, 1) then
+  error("Enable Team Principal live sync first.")
+end
+[DISABLE]
+local addr = getAddressSafe("tp_data")
+if addr then writeInteger(addr + 0x5C, 0) end
+</AssemblerScript></CheatEntry><CheatEntry><ID>108</ID><Description>"Finances and reputation | Edit or freeze [X]"</Description><Options moManualExpandCollapse="1"/><Color>0000FF</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>104</ID><Description>"Cash balance ($M)"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+00</Address></CheatEntry><CheatEntry><ID>105</ID><Description>"Season budget ($M) | Game recalculates this value. Freeze to keep it."</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+08</Address></CheatEntry><CheatEntry><ID>106</ID><Description>"Team prestige | Freeze to keep it"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+10</Address></CheatEntry><CheatEntry><ID>107</ID><Description>"Board confidence (0-100)"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+18</Address></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>114</ID><Description>"Chassis | Session only. Use Chassis +5 for lasting changes."</Description><Options moManualExpandCollapse="1"/><Color>0000FF</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>109</ID><Description>"Team pace"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+20</Address></CheatEntry><CheatEntry><ID>110</ID><Description>"Braking"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+28</Address></CheatEntry><CheatEntry><ID>111</ID><Description>"Acceleration"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+30</Address></CheatEntry><CheatEntry><ID>112</ID><Description>"Tyre management"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+38</Address></CheatEntry><CheatEntry><ID>113</ID><Description>"Chassis reliability"</Description><ShowAsSigned>0</ShowAsSigned><VariableType>Double</VariableType><Address>tp_data+40</Address></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>119</ID><Description>"Cash shortcuts"</Description><Options moManualExpandCollapse="1"/><Color>800080</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>115</ID><Description>"Add $100M"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(1, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>116</ID><Description>"Add $500M"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(2, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>117</ID><Description>"Set balance to $1B"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(3, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>118</ID><Description>"Clear loans and reset the negative balance streak"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(4, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>124</ID><Description>"Headquarters"</Description><Options moManualExpandCollapse="1"/><Color>008000</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>120</ID><Description>"Upgrade each facility by one level except the engine plant"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(5, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>121</ID><Description>"Max out all facilities except the engine plant"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(17, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>122</ID><Description>"Finish current construction"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(18, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>123</ID><Description>"Reset facility wear"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(20, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>130</ID><Description>"Development and production"</Description><Options moManualExpandCollapse="1"/><Color>008000</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>125</ID><Description>"Finish current chassis project"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(21, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>126</ID><Description>"Finish future chassis project"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(22, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>127</ID><Description>"Finish all aero projects in the design phase"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(23, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>128</ID><Description>"Complete the factory production queue"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(24, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>129</ID><Description>"Max out ERS research and create a new design"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(25, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>134</ID><Description>"Parts and performance"</Description><Options moManualExpandCollapse="1"/><Color>008000</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>131</ID><Description>"Chassis +5 | Improve all chassis stats up to 100"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(26, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>132</ID><Description>"Repair all parts to 100% condition"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(27, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>133</ID><Description>"Owned engines +5 | Power, reliability and fuel efficiency"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(28, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>139</ID><Description>"Driver and staff skills"</Description><Options moManualExpandCollapse="1"/><Color>008080</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>135</ID><Description>"Drivers | Set skills to 20 and talent to 100"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(29, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>136</ID><Description>"Drivers | Add 1 to skills and 5 to talent"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(30, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>137</ID><Description>"Staff | Set skills and talent to 20"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(31, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>138</ID><Description>"Staff | Add 1 to skills and talent"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(32, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>143</ID><Description>"Driver contracts"</Description><Options moManualExpandCollapse="1"/><Color>008080</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>140</ID><Description>"Retain drivers | Cancel outside deals and extend by two years"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(6, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>141</ID><Description>"Drivers | Add a long-term morale boost"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(7, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>142</ID><Description>"Drivers | Set annual salary to $0.1M"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(8, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>147</ID><Description>"Staff contracts"</Description><Options moManualExpandCollapse="1"/><Color>008080</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>144</ID><Description>"Retain staff | Cancel outside deals and extend by two years"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(9, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>145</ID><Description>"Staff | Add a long-term morale boost"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(10, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>146</ID><Description>"Staff | Set annual salary to $0.1M"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(11, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry><CheatEntry><ID>153</ID><Description>"Sponsors and negotiations"</Description><Options moManualExpandCollapse="1"/><Color>008080</Color><GroupHeader>1</GroupHeader><CheatEntries><CheatEntry><ID>148</ID><Description>"Extend sponsor deals by two seasons"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(12, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>149</ID><Description>"Double current sponsor payments"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(13, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>150</ID><Description>"Max out sponsor happiness and unblock sponsors"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(14, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>151</ID><Description>"Remove minimum prestige requirements"</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(15, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry><CheatEntry><ID>152</ID><Description>"Reset negotiation cooldowns and irritation. Reset attempts unless talks failed."</Description><VariableType>Auto Assembler Script</VariableType><AssemblerScript>{$lua}
+if syntaxcheck then return end
+[ENABLE]
+tpTriggerCmd(16, memrec)
+[DISABLE]
+</AssemblerScript></CheatEntry></CheatEntries></CheatEntry></CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols/>
+  <LuaScript>function tpHasPython313()
+  local mods = enumModules()
+  if not mods then return false end
+  for _, m in ipairs(mods) do
+    if m.Name and m.Name:lower() == "python313.dll" then return true end
+  end
+  return false
+end
+
+function tpAttachToGame()
+  if getOpenedProcessID() ~= 0 and tpHasPython313() then
+    reinitializeSymbolhandler(true)
+    if getAddressSafe("python313.PyGILState_Ensure") ~= nil then return true end
+  end
+  local plist = getProcesslist()
+  if not plist then return false end
+  for pid, name in pairs(plist) do
+    if name:lower() == "teamprincipal.exe" then
+      openProcess(pid)
+      if tpHasPython313() then
+        reinitializeSymbolhandler(true)
+        if getAddressSafe("python313.PyGILState_Ensure") ~= nil then return true end
+      end
+    end
+  end
+  return false
+end
+
+function tpTriggerCmd(cmdId, mr)
+  local dataAddr = getAddressSafe("tp_data")
+  if dataAddr ~= nil then
+    writeInteger(dataAddr + 0x50, cmdId)
+  else
+    showMessage("Enable Team Principal live sync first.")
+  end
+  local t = createTimer()
+  t.Interval = 250
+  t.OnTimer = function(tm)
+    tm.destroy()
+    if mr then mr.Active = false end
+  end
+end
+
+TP_BRIDGE_SRC = [==[
+import sys, time, ctypes, threading, os, tempfile, traceback
+
+# tp_data layout: +00..+40 doubles | +4C status | +50 cmd | +54 stop | +58 ticks | +5C setup | +60 team | +A0 last action
+# status: 1 OK, 2 menu, 3 hook unavailable, 4 game busy, -1 error, -2 bridge stopped (ACK)
+ALIVE = [True]
+PUMPING = [False]
+CE_CAT = 'ce_cheat_morale'
+CTX = {'state': None, 'team': None, 'pt': None, 'last': {}, 't': 0.0}
+BASE_THREADS = set()
+
+
+def rd(off):
+    return ctypes.c_double.from_address(_BASE + off).value
+
+
+def wd(off, v):
+    if ALIVE[0]:
+        ctypes.c_double.from_address(_BASE + off).value = float(v)
+
+
+def ri(off):
+    return ctypes.c_int32.from_address(_BASE + off).value
+
+
+def wi(off, v):
+    if ALIVE[0]:
+        ctypes.c_int32.from_address(_BASE + off).value = int(v)
+
+
+def wstr(off, s):
+    if not ALIVE[0]:
+        return
+    b = (str(s or '').encode('utf-8'))[:63] + b'\x00'
+    ctypes.memmove(_BASE + off, b, len(b))
+
+
+def _log_exc():
+    try:
+        with open(os.path.join(tempfile.gettempdir(), 'tp_ce_bridge_err.txt'), 'w', encoding='utf-8') as fh:
+            fh.write(traceback.format_exc())
+    except Exception:
+        pass
+
+
+def _extract_team(obj):
+    # Use live game state only, never saved JSON dictionaries.
+    d = None if isinstance(obj, dict) else getattr(obj, '__dict__', None)
+    if isinstance(d, dict) and 'player_team' in d and 'teams' in d and 'driver_manager' in d:
+        pt = d.get('player_team')
+        tms = d.get('teams')
+        if pt and isinstance(tms, dict) and isinstance(tms.get(pt), dict) and 'balance_m' in tms[pt]:
+            return (obj, pt, tms[pt])
+    return None
+
+
+def _game_busy(mgr):
+    # Week advances, simulations and loading run in background threads.
+    cur = getattr(mgr, 'current', None)
+    t = getattr(cur, '_week_advance_thread', None)
+    if t is not None and getattr(t, 'is_alive', lambda: False)():
+        return True
+    for th in threading.enumerate():
+        if th.is_alive() and th is not threading.main_thread() and th.name != '_ce_tp_bridge' and th.ident not in BASE_THREADS:
+            return True
+    return False
+
+
+# ---------------- people (drivers / staff) ----------------
+
+def _people(mgr, attr):
+    v = getattr(mgr, attr, None) if mgr is not None else None
+    if isinstance(v, dict):
+        v = list(v.values())
+    return list(v or [])
+
+
+def _mine(people, pt):
+    out = []
+    for p in people:
+        c = getattr(p, 'contract', None)
+        fc = getattr(p, 'future_contract', None)
+        if (isinstance(c, dict) and c.get('team') == pt) or (isinstance(fc, dict) and fc.get('team') == pt):
+            out.append(p)
+    return out
+
+
+def _drivers(st, pt):
+    return _mine(_people(getattr(st, 'driver_manager', None), 'drivers'), pt)
+
+
+def _staff(st, pt):
+    return _mine(_people(getattr(st, 'staff_manager', None), 'staff'), pt)
+
+
+def _extend(p, pt, weeks):
+    fc = getattr(p, 'future_contract', None)
+    if isinstance(fc, dict) and fc.get('team') == pt:
+        fc['length_weeks'] = int(fc.get('length_weeks') or 0) + weeks
+        return
+    c = getattr(p, 'contract', None)
+    if isinstance(c, dict) and c.get('team') == pt:
+        if isinstance(fc, dict):
+            p.future_contract = None
+        c['length_weeks'] = int(c.get('length_weeks') or 0) + weeks
+
+
+def _morale(p):
+    eff = [e for e in list(getattr(p, 'morale_effects', None) or []) if not (isinstance(e, dict) and e.get('category') == CE_CAT)]
+    eff.append({'amount': 100.0, 'initial_amount': 100.0, 'weeks_remaining': 9999, 'duration': 9999, 'reason': 'Cheat Engine', 'category': CE_CAT})
+    p.morale_effects = eff
+
+
+def _salary(p, pt, v):
+    for c in (getattr(p, 'contract', None), getattr(p, 'future_contract', None)):
+        if isinstance(c, dict) and c.get('team') == pt:
+            c['salary_m'] = v
+
+
+DRIVER_STATS = ('cornering', 'braking', 'consistency', 'smoothness', 'control')
+
+
+def _driver_stats(p, step):
+    for k in DRIVER_STATS:
+        v = getattr(p, k, None)
+        if isinstance(v, (int, float)):
+            setattr(p, k, 20 if step is None else min(20, int(v) + step))
+    t = getattr(p, 'talent', None)
+    if isinstance(t, (int, float)):
+        p.talent = 100 if step is None else min(100, int(t) + 5 * step)
+
+
+def _staff_stats(p, step):
+    for attr in ('skills', 'talent'):
+        d = getattr(p, attr, None)
+        if isinstance(d, dict):
+            for k, v in list(d.items()):
+                if isinstance(v, (int, float)):
+                    d[k] = 20 if step is None else min(20, int(v) + step)
+    v = getattr(p, 'skill', None)
+    if isinstance(v, (int, float)):
+        p.skill = 20 if step is None else min(20, int(v) + step)
+
+
+# ---------------- headquarters ----------------
+
+def _hq_max_level(st, building):
+    defs = getattr(st, 'hq_defs', None)
+    lv = defs.get(building) if isinstance(defs, dict) else None
+    return len(lv) if isinstance(lv, (list, tuple)) else 0
+
+
+def _hq_upgrade(st, pt, team, building, levels):
+    saved = team.get('hq_construction_project')
+    if not isinstance(saved, dict):
+        saved = None
+    mx = _hq_max_level(st, building)
+    done = 0
+    while done &lt; levels:
+        cur = int((team.get('headquarters') or {}).get(building, 0) or 0)
+        if cur &gt;= mx:
+            break
+        if saved is not None and saved.get('building') == building and int(saved.get('from_level', -1)) == cur:
+            proj, saved = saved, None
+        else:
+            proj = {'building': building, 'from_level': cur, 'to_level': cur + 1, 'payer_team': pt,
+                    'target_team': pt, 'status': 'active', 'notify_player_completion': False,
+                    'total_cost_m': 0.0, 'remaining_cost_m': 0.0}
+        st._complete_headquarters_upgrade(pt, proj)
+        if int((team.get('headquarters') or {}).get(building, 0) or 0) &lt;= cur:
+            break
+        done += 1
+    if saved is not None:
+        team['hq_construction_project'] = saved
+    return done
+
+
+def _hq_all(st, pt, team, levels):
+    n = 0
+    for b in list((team.get('headquarters') or {}).keys()):
+        if b != 'engine_plant':
+            n += _hq_upgrade(st, pt, team, b, levels)
+    return 'HQ levels added: ' + str(n)
+
+
+# ---------------- development / parts ----------------
+
+def _full_design(dm, pt, team, proj):
+    d = proj.setdefault('design', {})
+    d['progress'] = 1.0
+    try:
+        d['work_progress'] = float(dm._design_work_target(pt, team, proj))
+    except Exception:
+        pass
+
+
+CHASSIS_KEYS = ('team_pace', 'slow', 'med', 'high', 'straight', 'tyre_management', 'chassis_reliability', 'acceleration', 'braking')
+
+
+def _boost_effect(eff, step):
+    if not isinstance(eff, dict):
+        return False
+    bt = eff.get('baseline_targets')
+    pot = eff.get('potential')
+    if not isinstance(bt, dict):
+        return False
+    for k in CHASSIS_KEYS:
+        if isinstance(bt.get(k), (int, float)):
+            bt[k] = min(100.0, float(bt[k]) + step)
+            if isinstance(pot, dict) and isinstance(pot.get(k), (int, float)):
+                pot[k] = max(float(pot[k]), bt[k])
+    return True
+
+
+def _chassis_boost(st, pt, team, step):
+    # The game recalculates stats from fitted parts. Update designs and parts before syncing.
+    n = 0
+    for it in list(((team.get('car_parts') or {}).get('items') or {}).values()):
+        if isinstance(it, dict) and it.get('key') == 'chassis' and _boost_effect(it.get('effect'), step):
+            n += 1
+    for dsg in list(team.get('chassis_designs') or []):
+        if isinstance(dsg, dict):
+            _boost_effect(dsg.get('effect'), step)
+    st.development_manager.sync_chassis_profile_from_fitted_chassis(pt, team)
+    return 'Chassis +' + str(int(step)) + ' (chassis parts: ' + str(n) + ')'
+
+
+# ---------------- commands ----------------
+
+def _run_cmd(cmd, st, team, pt):
+    if cmd == 1:
+        team['balance_m'] = float(team.get('balance_m') or 0.0) + 100.0
+        return 'Balance +100M'
+    if cmd == 2:
+        team['balance_m'] = float(team.get('balance_m') or 0.0) + 500.0
+        return 'Balance +500M'
+    if cmd == 3:
+        team['balance_m'] = 1000.0
+        return 'Balance = 1000M'
+    if cmd == 4:
+        team['loans'] = []
+        team['neg_balance_streak'] = 0
+        return 'Loans cleared'
+    if cmd == 5:
+        return _hq_all(st, pt, team, 1)
+    if 6 &lt;= cmd &lt;= 11:
+        ppl, lbl = (_drivers(st, pt), 'drivers') if cmd &lt;= 8 else (_staff(st, pt), 'staff')
+        op = (cmd - 6) - 3 * ((cmd - 6) // 3)
+        for p in ppl:
+            if op == 0:
+                _extend(p, pt, 104)
+            elif op == 1:
+                _morale(p)
+            else:
+                _salary(p, pt, 0.1)
+        return ('Contracts +2 years', 'Morale boost', 'Salaries $0.1M')[op] + ' ' + lbl + ': ' + str(len(ppl))
+    if 12 &lt;= cmd &lt;= 16:
+        return _sponsor_cmd(cmd, st, team, pt)
+    if cmd == 17:
+        return _hq_all(st, pt, team, 99)
+    if cmd == 18:
+        proj = team.get('hq_construction_project')
+        if not isinstance(proj, dict):
+            return 'No HQ construction in progress'
+        st._complete_headquarters_upgrade(pt, proj)
+        return 'Construction complete: ' + str(proj.get('building'))
+    if cmd == 20:
+        deg = team.get('hq_degradation_pct')
+        if isinstance(deg, dict):
+            for k in list(deg.keys()):
+                deg[k] = 0.0
+        return 'HQ wear reset'
+    if cmd in (21, 22):
+        dm = st.development_manager
+        kind = 'current' if cmd == 21 else 'future'
+        proj = ((team.get('development') or {}).get('projects') or {}).get(kind)
+        if not isinstance(proj, dict):
+            return 'No chassis project for ' + ('this season' if cmd == 21 else 'next season')
+        _full_design(dm, pt, team, proj)
+        if cmd == 21:
+            dm.deliver_project(pt, 'current')
+        else:
+            dm._force_complete_future_project(pt, team, proj)
+        return 'Chassis for ' + ('this season' if cmd == 21 else 'next season') + ' complete'
+    if cmd == 23:
+        aero = st.aero_manager
+        store = aero._project_store(team) or {}
+        n = skipped = 0
+        for key, proj in list(store.items()):
+            if not isinstance(proj, dict):
+                continue
+            if str(proj.get('phase', '')).strip().lower() == 'design':
+                plan = proj.setdefault('plan', {})
+                plan['actual_spend'] = max(float(plan.get('actual_spend') or 0.0), float(plan.get('expected_spend') or 0.0))
+                proj.setdefault('design', {})['progress'] = 1.0
+                aero._finalize_project(pt, team, proj, key)
+                n += 1
+            else:
+                skipped += 1
+        return 'Aero projects finished: ' + str(n) + ' (skipped: ' + str(skipped) + ')'
+    if cmd == 24:
+        fm = st.factory_manager
+        fs = team.get('factory_state') or {}
+        designs = {str(d.get('design_id')): d for d in (fm.available_designs(pt) or []) if isinstance(d, dict)}
+        keep, units = [], 0
+        for job in list(fs.get('queue') or []):
+            design = designs.get(str(job.get('design_id'))) if isinstance(job, dict) else None
+            if design is None:
+                keep.append(job)
+                continue
+            for _ in range(max(1, int(job.get('quantity') or 1))):
+                fm._finish_one(pt, team, job, design)
+                units += 1
+        fs['queue'] = keep
+        return 'Units built: ' + str(units) + ' units' + (' (' + str(len(keep)) + ' jobs skipped)' if keep else '')
+    if cmd == 25:
+        em = st.ers_development_manager
+        mod = sys.modules.get('managers.ers_development_manager')
+        mx = int(getattr(mod, 'ERS_MAX_LEVEL', 0) or 0)
+        projs = (team.get('ers_development') or {}).get('projects') or {}
+        if mx &lt;= 0:
+            return 'ERS maximum level unavailable'
+        for p in projs.values():
+            if isinstance(p, dict):
+                p['level'] = max(int(p.get('level') or 0), mx)
+                p['progress'] = 0.0
+        em._create_design_for_current_levels(team)
+        return 'ERS level ' + str(mx) + ' + new design'
+    if cmd == 26:
+        return _chassis_boost(st, pt, team, 5.0)
+    if cmd == 27:
+        n = 0
+        for key in ('car_parts', 'engine_parts', 'supplier_parts', 'ers_parts'):
+            items = (team.get(key) or {}).get('items') or {}
+            for it in items.values():
+                if isinstance(it, dict) and 'condition' in it:
+                    it['condition'] = 100.0
+                    if it.get('destroyed'):
+                        it['destroyed'] = False
+                        it['retain_damaged_fit'] = False
+                    n += 1
+        try:
+            st.parts_inventory_manager._bump_package_revision(pt)
+        except Exception:
+            pass
+        return 'Parts repaired: ' + str(n)
+    if cmd == 28:
+        items = (team.get('engine_parts') or {}).get('items') or {}
+        for it in items.values():
+            if isinstance(it, dict):
+                for k in ('power_rating', 'reliability_rating', 'fuel_efficiency'):
+                    if isinstance(it.get(k), (int, float)):
+                        it[k] = min(100.0, float(it[k]) + 5.0)
+        return 'Owned engines +5: ' + str(len(items))
+    if 29 &lt;= cmd &lt;= 32:
+        if cmd &lt;= 30:
+            ppl = _drivers(st, pt)
+            for p in ppl:
+                _driver_stats(p, None if cmd == 29 else 1)
+            return 'Driver stats ' + ('MAX' if cmd == 29 else '+1') + ': ' + str(len(ppl))
+        ppl = _staff(st, pt)
+        for p in ppl:
+            _staff_stats(p, None if cmd == 31 else 1)
+        return 'Staff stats ' + ('MAX' if cmd == 31 else '+1') + ': ' + str(len(ppl))
+    return 'Unknown command ' + str(cmd)
+
+
+def _sponsor_cmd(cmd, st, team, pt):
+    sp = team.get('sponsors')
+    slots = [s for s in (sp.values() if isinstance(sp, dict) else []) if isinstance(s, dict) and s.get('name')]
+    n = 0
+    if cmd == 12:
+        for s in slots:
+            s['expires_season'] = int(s.get('expires_season') or 0) + 2
+            n += 1
+    elif cmd == 13:
+        season = str(getattr(st, 'season_no', ''))
+        for s in slots:
+            s['amount_m'] = float(s.get('amount_m') or 0.0) * 2
+            ps = s.get('player_sponsorship')
+            if isinstance(ps, dict):
+                ps['commitment_m'] = float(ps.get('commitment_m') or 0.0) * 2
+                plan = (ps.get('plans') or {}).get(season)
+                if isinstance(plan, dict):
+                    for k in ('weekly_m', 'first_guaranteed_m', 'season_bonus_m', 'race_bonus_m', 'race_bonus_each_m'):
+                        if isinstance(plan.get(k), (int, float)):
+                            plan[k] = plan[k] * 2
+            n += 1
+    elif cmd == 14:
+        for r in list((team.get('sponsor_relationships') or {}).values()):
+            if isinstance(r, dict):
+                r['happiness'] = 100.0
+                r['blocked'] = False
+                r['status'] = 'Ecstatic'
+                n += 1
+    elif cmd == 15:
+        for s in list(getattr(st, 'sponsors', None) or []):
+            if isinstance(s, dict) and 'prestige_min' in s:
+                s['prestige_min'] = 0
+                n += 1
+    elif cmd == 16:
+        recs = getattr(getattr(st, 'personnel_negotiation_manager', None), 'records', None) or {}
+        for r in list(recs.values()):
+            if isinstance(r, dict) and r.get('team_id') == pt and r.get('status') != 'completed':
+                r['annoyed'] = False
+                r['cooldown_until_week'] = 0
+                if r.get('status') != 'failed':
+                    r['attempts_used'] = 0
+                n += 1
+    psm = getattr(st, 'player_sponsorship_manager', None)
+    for fn in ('_invalidate_caches', '_invalidate_summary'):
+        try:
+            getattr(psm, fn)()
+        except Exception:
+            pass
+    return ('Sponsors extended +2 seasons', 'Sponsor x2', 'Happy sponsors', 'Sponsor market unlocked', 'Negotiations reset')[cmd - 12] + ': ' + str(n)
+
+
+# ---------------- live fields (edit / freeze) ----------------
+
+FIELDS = [
+    (0x00, 'balance_m'), (0x08, 'budget_m'), (0x10, 'prestige'),
+    (0x20, 'team_pace'), (0x28, 'braking'), (0x30, 'acceleration'),
+    (0x38, 'tyre_management'), (0x40, 'chassis_reliability'),
+]
+
+
+def _load_fields(team, last):
+    last.clear()
+    for off, k in FIELDS:
+        v = team.get(k)
+        if isinstance(v, (int, float)):
+            wd(off, float(v))
+            last[off] = float(v)
+    bd = team.get('board')
+    if isinstance(bd, dict) and isinstance(bd.get('confidence'), (int, float)):
+        wd(0x18, float(bd['confidence']))
+        last[0x18] = float(bd['confidence'])
+
+
+def _sync_one(container, key, off, last, as_int=False):
+    pv = container.get(key)
+    if not isinstance(pv, (int, float)):
+        return
+    fpv = float(pv)
+    mv = rd(off)
+    lv = last.get(off, fpv)
+    if abs(mv - lv) &gt; 1e-6:
+        container[key] = int(round(mv)) if (as_int and isinstance(pv, int)) else mv
+        last[off] = mv
+        return True
+    if abs(fpv - lv) &gt; 1e-6:
+        wd(off, fpv)
+        last[off] = fpv
+
+
+def _sync_fields(team, last):
+    for off, k in FIELDS:
+        if _sync_one(team, k, off, last) and k == 'prestige' and 'displayed_prestige' in team:
+            team['displayed_prestige'] = rd(off)
+    bd = team.get('board')
+    if isinstance(bd, dict):
+        _sync_one(bd, 'confidence', 0x18, last, as_int=True)
+
+
+# The mechanic button is shared by Formula practice, testing and qualifying.
+SETUP = {'enabled': False, 'targets': {}, 'message': None}
+
+
+def _matched_feel(state, team_name, driver_name, **values):
+    feel = SETUP['feel'](state, team_name, driver_name, **values)
+    target = SETUP['targets'].get(driver_name)
+    if target and state is SETUP.get('state') and team_name == state.player_team and values.get('wing_cfg') is SETUP.get('wings'):
+        settings, driver = target
+        if driver.team == team_name and all(values.get(k) == v for k, v in settings.items()):
+            feel.update(balance=getattr(driver, 'balance_preference', 50), traction=getattr(driver, 'traction_preference', 50))
+    return feel
+
+
+def _apply_ideal(screen):
+    from ui import setup_panel as panel
+    rm, name = screen.rm, screen.driver_module_selected
+    driver = panel.driver_for(rm, name)
+    if not driver or driver not in screen.player_drivers or driver.team != screen.state.player_team:
+        return 'Setup: select one of your drivers'
+    if not panel.editable(screen, name):
+        return 'Setup locked. Wait for the driver to pit.'
+    guide = rm.chief_mechanic_setup_guidance(name)
+    if not guide:
+        return 'Setup advice unavailable'
+    screen.chief_mechanic_input_cache[name] = guide
+    before = panel.setup_snapshot(rm, name)
+    ideal = panel.assessment(rm, name, before)['ideal']
+    if any(k not in ideal for k in panel.SETUP_KEYS):
+        return 'Ideal setup data incomplete'
+    owner = getattr(rm, 'equipment_driver_name', lambda n: n)(name)
+    if SETUP.get('wings') is not rm.wing_setup_cfg or SETUP.get('state') is not screen.state:
+        SETUP.update(state=screen.state, wings=rm.wing_setup_cfg, targets={})
+    # Match the driver's preferences only for this exact setup in this session.
+    settings = dict(front_wing=ideal['front_wing'], rear_wing=ideal['rear_wing'],
+                    front_pressure=ideal['front_pressure_psi'], rear_pressure=ideal['rear_pressure_psi'],
+                    suspension_level=ideal['suspension_level'])
+    previous = SETUP['targets'].get(owner)
+    SETUP['targets'][owner] = (settings, driver)
+    try:
+        if not panel.apply_setup(screen, ideal) or panel.setup_snapshot(rm, name) != ideal:
+            raise ValueError('Setup not applied')
+        grade = panel.setup_grade(ideal, panel.assessment(rm, name, ideal, include_pace=True))
+    except Exception:
+        SETUP['targets'][owner] = previous
+        panel.apply_setup(screen, before)
+        raise
+    return  'Setup ' + grade + ' applied - ' + name
+
+
+def _mechanic_click(screen):
+    SETUP['toggle'](screen)
+    if SETUP['enabled'] and screen.chief_mechanic_input_open and screen.driver_module_popup == 'setup':
+        try:
+            if getattr(screen.state, 'game_mode', 'formula') == 'formula':
+                SETUP['message'] = _apply_ideal(screen)
+        except Exception:
+            SETUP['message'] = 'Setup failed. Check settings in the pits.'
+            _log_exc()
+
+
+def _sync_setup(enabled):
+    if enabled and not SETUP['enabled']:
+        mod = sys.modules.get('ui.screens.interactive_quali_screen')
+        cls = getattr(mod, 'InteractiveQualiScreen', None)
+        if not callable(getattr(cls, '_toggle_chief_mechanic_input', None)):
+            return
+        from managers import driver_style, session_setup_history as history
+        SETUP.update(enabled=True, cls=cls, toggle=cls._toggle_chief_mechanic_input,
+                     feel=driver_style.setup_adjusted_car_feel, history_feel=history.setup_adjusted_car_feel,
+                     message='S+ on. Open chief mechanic advice.')
+        driver_style.setup_adjusted_car_feel = history.setup_adjusted_car_feel = _matched_feel
+        cls._toggle_chief_mechanic_input = _mechanic_click
+    elif not enabled and SETUP['enabled']:
+        SETUP.update(enabled=False, targets={}, state=None, wings=None, message='S+ setup off')
+        cls = SETUP['cls']
+        if cls._toggle_chief_mechanic_input is _mechanic_click:
+            cls._toggle_chief_mechanic_input = SETUP['toggle']
+        for module, key in (('managers.driver_style', 'feel'), ('managers.session_setup_history', 'history_feel')):
+            mod = sys.modules.get(module)
+            if getattr(mod, 'setup_adjusted_car_feel', None) is _matched_feel:
+                mod.setup_adjusted_car_feel = SETUP[key]
+
+
+# ---------------- runs on the main game thread ----------------
+
+def _pump(mgr):
+    now = time.monotonic()
+    if now - CTX['t'] &lt; 0.15:
+        return
+    CTX['t'] = now
+    PUMPING[0] = True  # The bridge waits for this flag before acknowledging shutdown.
+    try:
+        if not ALIVE[0] or getattr(sys, '_ce_tp_pump', None) is not _pump or ri(0x54) != 0:
+            return
+        _sync_setup(ri(0x5C) == 1)
+        if SETUP['message']:
+            wstr(0xA0, SETUP['message'])
+            SETUP['message'] = None
+        res = _extract_team(getattr(getattr(mgr, 'current', None), 'state', None))
+        if res is None:
+            if CTX['team'] is None:
+                wstr(0x60, '(Menu / No career)')
+                wi(0x4C, 2)
+                if ri(0x50) != 0:
+                    wi(0x50, 0)
+                    wstr(0xA0, 'Ignored. No career loaded.')
+            # Keep the last valid state on screens without .state.
+        elif res[0] is not CTX['state'] or res[2] is not CTX['team']:
+            CTX.update(state=res[0], pt=res[1], team=res[2])
+            wstr(0x60, res[1])
+            _load_fields(res[2], CTX['last'])
+        if CTX['team'] is None:
+            return
+        if _game_busy(mgr):
+            wi(0x4C, 4)
+            return
+        wi(0x4C, 1)
+        cmd = ri(0x50)
+        if cmd != 0:
+            wi(0x50, 0)
+            try:
+                wstr(0xA0, _run_cmd(cmd, CTX['state'], CTX['team'], CTX['pt']))
+            except Exception as ex:
+                wstr(0xA0, 'Error: ' + repr(ex))
+                _log_exc()
+            _load_fields(CTX['team'], CTX['last'])
+        _sync_fields(CTX['team'], CTX['last'])
+    except Exception:
+        wi(0x4C, -1)
+        _log_exc()
+    finally:
+        PUMPING[0] = False
+
+
+def _install_hook():
+    mod = sys.modules.get('ui.screen_manager')
+    cls = getattr(mod, 'ScreenManager', None)
+    if cls is None or not callable(getattr(cls, 'update', None)):
+        return False
+    if getattr(cls, '_ce_orig_update', None) is None:
+        orig = cls.update
+
+        def _ce_update(self, *a, **k):
+            fn = getattr(sys, '_ce_tp_pump', None)
+            if fn is not None:
+                try:
+                    fn(self)
+                except Exception:
+                    pass
+            return orig(self, *a, **k)
+
+        cls._ce_orig_update = orig
+        cls.update = _ce_update
+    return True
+
+
+def _loop():
+    ticks = 0
+    try:
+        BASE_THREADS.update(t.ident for t in threading.enumerate())
+        hooked = False
+        while ri(0x54) == 0:
+            ticks += 1
+            wi(0x58, ticks)
+            if not hooked:
+                hooked = _install_hook()
+                if hooked:
+                    sys._ce_tp_pump = _pump
+                else:
+                    wi(0x4C, 3)
+            time.sleep(0.2)
+    except Exception:
+        _log_exc()
+    finally:
+        if getattr(sys, '_ce_tp_pump', None) is _pump:
+            sys._ce_tp_pump = None
+        for _ in range(100):
+            if not PUMPING[0]:
+                break
+            time.sleep(0.02)
+        if not PUMPING[0]:
+            _sync_setup(False)
+            wi(0x4C, -2)
+            ALIVE[0] = False
+
+
+threading.Thread(target=_loop, name='_ce_tp_bridge', daemon=True).start()
+]==]
+
+function tpBuildBridgePython(dataAddr)
+  local hex = (TP_BRIDGE_SRC:gsub('.', function(c) return string.format('%02X', c:byte()) end))
+  return "exec(bytes.fromhex('" .. hex .. "').decode('utf-8'), {'__name__': '_ce_tp_bridge', '_BASE': " .. string.format('%d', dataAddr) .. "})"
+end
+</LuaScript>
+</CheatTable>

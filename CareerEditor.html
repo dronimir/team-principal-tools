@@ -22,14 +22,15 @@ h2,details{overflow-wrap:anywhere}#notice{color:#075743} :focus-visible{outline:
 <main>
 <header>
 <svg viewBox="0 0 300 250" aria-hidden="true"><path d="M56 185 102 37Q106 22 120 34L255 149Q270 165 249 173L166 208Q142 218 150 193L174 129Q183 102 156 112L124 124 78 196Q48 234 56 185Z" fill="none" stroke="currentColor" stroke-width="14"/><path d="M81 105 102 37Q106 22 120 34L161 69" fill="none" stroke="#73efdb" stroke-width="14"/></svg>
-<strong>Team Principal</strong><h1>Career Editor</h1>Offline edition by Onimir
+<strong>Team Principal</strong><h1>Career Editor</h1>Career Mode by Onimir
 </header>
 <section>
 <h2 id="start">Open a Formula save</h2>
 <p>Close the game and back up your career first. Choose a manual JSON save. Everything stays on this device.</p>
 <input id="file" type="file" accept=".json" aria-labelledby="start">
 <div role="alert" id="error"></div>
-<details><summary>Where are my saves?</summary>In Steam, right-click Team Principal, choose Manage → Browse local files and open the saves folder. Use a Formula career with save schema 3.</details>
+<details><summary>Where are my saves?</summary>In Steam, right-click Team Principal → Manage → Browse local files. Open <strong>saves</strong> and choose a manual Formula career (.json, schema 3). Oval and spectator saves are unsupported.</details>
+<details><summary>How do I use my edited copy?</summary><ol><li>Check your team. Enter cash and budget in millions. For example, enter 50 for $50 million.</li><li>Choose any actions, then select <strong>Download edited copy</strong>. Reset clears your changes here.</li><li>Find the file ending in <strong>_Edited.json</strong> in your downloads. Copy it to <strong>saves</strong> under a unique name. Keep the original.</li><li>Start the game, load the copy and check your team and week. If anything looks wrong, go back to your backup.</li></ol></details>
 </section>
 <form hidden>
 <h2 id="team"></h2>

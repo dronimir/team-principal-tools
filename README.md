@@ -1,19 +1,34 @@
-# Team Principal career tools by Onimir
-[Download the save editor and Cheat Engine table](https://dronimir.github.io/team-principal-tools/) for Team Principal: A Racing Manager.
+# Team Principal: A Racing Manager — Career Editor and Cheat Engine table
 
-English preview for single-player careers. Extract one of the two downloads and read Editor.txt or Table.txt first. Always back up the original save.
+[Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) · [Downloads and all features](https://dronimir.github.io/team-principal-tools/) · [SHA-256 checksums](https://dronimir.github.io/team-principal-tools/SHA256SUMS.txt)
 
-* CareerEditor.html opens a Formula schema 3 JSON save in a desktop browser. It exports a separate edited copy. No installation, external libraries or network access required.
-* TeamPrincipal-EN.CT is the complete, readable Cheat Engine table. It includes executable Lua, assembly and Python. Use a fresh Cheat Engine session on Windows. The table changes the running game.
-* index.html is the download page. The preview links to a local source bundle until a public repository is verified.
+**No Python installation is needed to play.** Both tools are free, unofficial English previews by Onimir. Make a manual backup and use one tool at a time.
 
-## Reproduce the release
+> **Windows warning** — The optional EXE is unsigned because this free project has not purchased a code-signing certificate. Microsoft Defender SmartScreen may report an unknown publisher or an unfamiliar download. A reputation warning alone does not mean malware was found. New files can trigger it even when signed. If warned, cancel and use [Open Career Editor](https://dronimir.github.io/team-principal-tools/CareerEditor.html) for the same features. Keep security protections enabled. Stop if your antivirus reports a threat. [How Microsoft explains reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
-Use Python 3 and run `python release.py` from a clean checkout. The build uses the standard library. The public directory contains the page and downloads. For the hosted version, verify the public repository while signed out and run `python release.py --github` in a fresh checkout. The hosted directory replaces the local bundle link with the GitHub link.
+Microsoft Defender found no threats on 15 December 2026 in the installer with SHA-256 `685e8d569db75527e40f8bba558bf8ead95fe7a7b730475e3b8cb20a38ff0adf`. The result applies only to this file and does not guarantee safety.
 
-## Checks
+## Career Mode · [Full guide](Editor.txt)
 
-* With lupa installed, run `python check.py TeamPrincipal-EN.CT` for static checks.
-* With Python Playwright and its Chromium browser installed, run `python test_editor.py path/to/manual.json` with a local Formula career. This checks an offline export and compares it with the original. Never upload personal saves or logs.
+1. Close the game. Open the editor in your browser, extract the ZIP and open CareerEditor.html, or run the optional Windows installer once. It opens the editor and places an offline HTML file on your desktop. Remove that file to uninstall.
+2. In Steam, right-click Team Principal → Manage → Browse local files → saves. Select a manual Formula JSON save (schema 3) in the editor. Check your team.
+3. Edit cash, budget, prestige or board confidence. Clear debt, restore facilities, repair parts, upgrade engines, maximize current driver and staff skills or reduce their salaries.
+4. Download the edited copy. Move it into saves under a new name. Check the loaded career before continuing. Keep the original backup.
 
-Live gameplay and in-game reloading are unverified. Results may change with game updates.
+## Cheat Engine · [Full guide and status codes](Table.txt)
+
+1. On Windows, install [Cheat Engine from its official site](https://www.cheatengine.org/downloads.php) if needed. The game supplies its own runtime.
+2. Load a single-player career. Open TeamPrincipal-EN.CT in a fresh Cheat Engine session. Review the Lua prompt. The table runs scripts in the game. Only approve trusted files.
+3. Enable live sync, check Active team and wait for Status 1. Edit or freeze numeric values. Run one action at a time and check Last action.
+4. The table covers finances, reputation, session chassis stats, HQ, development, production, parts, drivers, staff, contracts, morale, sponsors and negotiations. For S+ setup, select your Formula driver in the pits, enable S+ and open chief mechanic advice.
+5. Unfreeze values and turn off S+ and live sync before switching careers or closing the tools. Completed changes remain until you restore a backup.
+
+[Full command list](https://dronimir.github.io/team-principal-tools/#table-guide). Live play and in-game reloading are unverified.
+
+## For developers only
+
+The source includes the editor, the readable table, the installer and the packaging and test tools. The published files are in docs. Players can skip this section.
+
+* On Windows with the .NET Framework compiler, or WSL with Windows interop, run `python -B release.py --github` using Python 3.10+ to generate hosted. Omit the flag for a local preview with source ZIP. The compiler embeds the same CareerEditor.html. Independent builds can have different EXE hashes.
+* Run `python check.py TeamPrincipal-EN.CT` with lupa. Run `python test_release.py` and `python test_editor.py path/to/manual.json` with Playwright and Chromium. Use local saves only.
+* Compare downloaded files with SHA256SUMS.txt using `Get-FileHash` in PowerShell. A matching SHA-256 confirms matching bytes, not publisher identity or safety.

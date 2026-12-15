@@ -1,85 +1,128 @@
+"""Build the download page, including its feature list from the actual table."""
+
 from pathlib import Path
+from html import escape
+from hashlib import sha256
+from xml.etree import ElementTree
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import re
-import zipfile
-import hashlib
 import sys
+from windows import build_installer
 
-out = Path("hosted" if sys.argv[1:] == ["--github"] else "public")
+if sys.argv[1:] not in ([], ["--github"]):
+    raise SystemExit("Use release.py [--github]")
+hosted = len(sys.argv) > 1
+out = Path("hosted" if hosted else "public")
 out.mkdir(exist_ok=True)
+editor = "CareerEditor.html"
+table = "TeamPrincipal-EN.CT"
+installer = "Onimir-Career-Editor.exe"
 
 
-def read(name):
-    data = Path(name).read_bytes()
-    assert not re.search(
-        rb"(?i)[\w.+-]+@|https?://|/home/|/mnt/|[a-z]:\\|[\\/]users[\\/]|onimir\d|mailto:|tel:",
-        data,
-    ), name
-    assert b"Onimir" in data
-    return data
+def check(data):
+    for text in (data, data.decode("utf-16-le", errors="ignore").encode()):
+        assert not re.search(
+            rb"(?i)[\w.+-]+@|/home/|/mnt/|[a-z]:\\|[\\/]users[\\/]|onimir\d|mailto:|tel:",
+            text,
+        )
 
 
-page = read("index.html")
-source = "Onimir-Source.zip"
-if sys.argv[1:] == ["--github"]:
-    page = page.replace(
-        b'download href="Onimir-Source.zip">Download full source ZIP',
-        b'href="https://github.com/dronimir/team-principal-tools">View full source on GitHub',
-    )
-    url = b"https://dronimir.github.io/team-principal-tools/"
-    page = page.replace(
-        b"<style>",
-        b'<link rel="canonical" href="'
-        + url
-        + b'">\n<meta property="og:url" content="'
-        + url
-        + b'">\n<style>',
-    )
-    assert b"View full source on GitHub" in page and page.count(url) == 2
-elif sys.argv[1:]:
-    raise SystemExit("Use --github only after checking the public repository.")
-(out / "index.html").write_bytes(page)
-for kind, files in [
-    ("Career-Editor", ["CareerEditor.html", "Editor.txt"]),
-    ("Cheat-Table", ["TeamPrincipal-EN.CT", "Table.txt"]),
-]:
-    dest = out / f"Onimir-{kind}.zip"
-    with zipfile.ZipFile(dest, "w") as archive:
+def archive(filename, files):
+    with ZipFile(out / filename, "w") as z:
         for name in files:
-            meta = zipfile.ZipInfo(name)
+            meta = ZipInfo(name)
             meta.create_system = 0
-            archive.writestr(meta, read(name), compress_type=zipfile.ZIP_DEFLATED)
-    with zipfile.ZipFile(dest) as z:
+            z.writestr(meta, Path(name).read_bytes(), compress_type=ZIP_DEFLATED)
+    with ZipFile(out / filename) as z:
         assert z.namelist() == files and not z.comment
         for item in z.infolist():
             assert (
                 not item.extra
                 and not item.comment
-                and z.read(item) == read(item.filename)
+                and z.read(item) == Path(item.filename).read_bytes()
             )
-    print(hashlib.sha256(dest.read_bytes()).hexdigest(), dest)
-if len(sys.argv) == 1:
-    with zipfile.ZipFile(out / source, "w") as archive:
-        for name in (
-            "CareerEditor.html",
+
+
+def label(row):
+    return escape(row.findtext("Description").strip('"'))
+
+
+root = ElementTree.parse(table).find("CheatEntries/CheatEntry")
+groups = {"Live sync, status and S+ setup": [label(root)]}
+for row in root.findall("CheatEntries/CheatEntry"):
+    if row.findtext("GroupHeader") == "1":
+        groups[label(row)] = [label(r) for r in row.findall("CheatEntries/CheatEntry")]
+    else:
+        groups["Live sync, status and S+ setup"].append(label(row))
+entries = "\n".join(
+    f"<details><summary>{title}</summary><ul>"
+    + "".join(f"<li>{value}</li>" for value in values)
+    + "</ul></details>"
+    for title, values in groups.items()
+)
+page = (
+    Path("index.html")
+    .read_text(encoding="utf-8")
+    .replace("<!-- TABLE ENTRIES -->", entries)
+)
+downloads = [
+    editor,
+    table,
+    installer,
+    "Onimir-Career-Editor.zip",
+    "Onimir-Cheat-Table.zip",
+]
+if hosted:
+    page = page.replace(
+        'download href="Onimir-Source.zip">Download full source ZIP',
+        'href="https://github.com/dronimir/team-principal-tools">View full source on GitHub',
+    )
+    url = "https://dronimir.github.io/team-principal-tools/"
+    page = page.replace(
+        "<style>",
+        f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n<style>',
+    )
+else:
+    downloads.append("Onimir-Source.zip")
+    archive(
+        downloads[-1],
+        [
+            editor,
             "Editor.txt",
-            "TeamPrincipal-EN.CT",
+            table,
             "Table.txt",
             "index.html",
             "README.md",
             "check.py",
             "test_editor.py",
+            "test_release.py",
             "release.py",
+            "windows.py",
+            "CareerInstaller.cs",
+            "TestInstaller.cs",
             ".gitignore",
-        ):
-            archive.writestr(
-                zipfile.ZipInfo(name),
-                Path(name).read_bytes(),
-                compress_type=zipfile.ZIP_DEFLATED,
-            )
-assert {p.name for p in out.iterdir()} == (
-    {source} if len(sys.argv) == 1 else set()
-) | {
+        ],
+    )
+for name in (editor, table, "Table.txt", "Editor.txt"):
+    data = Path(name).read_bytes()
+    check(data)
+    assert b"Onimir" in data
+    if name in (editor, table):
+        (out / name).write_bytes(data)
+build_installer(out)
+archive("Onimir-Career-Editor.zip", [editor, "Editor.txt"])
+archive("Onimir-Cheat-Table.zip", [table, "Table.txt"])
+check(page.encode())
+(out / "index.html").write_bytes(page.encode())
+sums = []
+for name in downloads:
+    data = (out / name).read_bytes()
+    if name == installer:
+        check(data)
+    sums.append(f"{sha256(data).hexdigest()}  {name}\n")
+(out / "SHA256SUMS.txt").write_bytes("".join(sums).encode())
+assert {p.name for p in out.iterdir()} == set(downloads) | {
+    "SHA256SUMS.txt",
     "index.html",
-    "Onimir-Career-Editor.zip",
-    "Onimir-Cheat-Table.zip",
 }
+print("".join(sums))
