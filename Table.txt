@@ -59,6 +59,9 @@ All features
   The live table can include future signings. Check contracts before saving.
 • Sponsors — Extend by two seasons, double current payments, maximize happiness
   and unblock sponsors, or remove minimum prestige across the sponsor market.
+  Last action shows how many requirements were removed. Zero means no
+  additional requirements were removed. Existing deals, contract duration
+  and other eligibility rules still apply. Save a separate copy to keep changes.
 • Talks — Reset cooldowns and irritation in unresolved personnel negotiations.
   Reset attempts except for failed talks.
 • S+ setup — Apply the recommended setup for the selected driver in the pits.

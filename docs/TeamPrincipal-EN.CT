@@ -714,10 +714,16 @@ def _sponsor_cmd(cmd, st, team, pt):
                 r['status'] = 'Ecstatic'
                 n += 1
     elif cmd == 15:
-        for s in list(getattr(st, 'sponsors', None) or []):
-            if isinstance(s, dict) and 'prestige_min' in s:
-                s['prestige_min'] = 0
-                n += 1
+        for sponsor in getattr(st, 'sponsors', None) or []:
+            if isinstance(sponsor, dict):
+                if not sponsor.get('prestige_min'):
+                    continue
+                sponsor['prestige_min'] = 0
+            else:
+                if not getattr(sponsor, 'prestige_min', None):
+                    continue
+                sponsor.prestige_min = 0
+            n += 1
     elif cmd == 16:
         recs = getattr(getattr(st, 'personnel_negotiation_manager', None), 'records', None) or {}
         for r in list(recs.values()):
@@ -733,7 +739,7 @@ def _sponsor_cmd(cmd, st, team, pt):
             getattr(psm, fn)()
         except Exception:
             pass
-    return ('Sponsors extended +2 seasons', 'Sponsor x2', 'Happy sponsors', 'Sponsor market unlocked', 'Negotiations reset')[cmd - 12] + ': ' + str(n)
+    return ('Sponsors extended +2 seasons', 'Sponsor x2', 'Happy sponsors', 'Sponsor prestige requirements removed', 'Negotiations reset')[cmd - 12] + ': ' + str(n)
 
 
 # ---------------- live fields (edit / freeze) ----------------
