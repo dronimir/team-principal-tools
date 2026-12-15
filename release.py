@@ -31,7 +31,10 @@ def check(data):
 def fingerprint(files):
     digest = sha256()
     for path in sorted(files):
-        digest.update(sha256(Path(path).read_bytes()).digest())
+        data = Path(path).read_bytes()
+        if Path(path).suffix in {".svg", ".webmanifest"}:
+            data = data.replace(b"\r\n", b"\n")
+        digest.update(sha256(data).digest())
     return digest.hexdigest()
 
 
